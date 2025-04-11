@@ -1,73 +1,139 @@
-# Welcome to your Lovable project
 
-## Project info
+# Breizhteam Connections 
 
-**URL**: https://lovable.dev/projects/b1f28ab8-a100-45b6-a6e0-0b9aa0decfa3
+Une plateforme web complète pour le réseau d'entrepreneurs Breizhteam Connections basé en Bretagne.
 
-## How can I edit this code?
+![Breizhteam Connections Logo](/public/lovable-uploads/5ffb30aa-68c4-4666-8b0f-877e67093d32.png)
 
-There are several ways of editing your application.
+## Fonctionnalités
 
-**Use Lovable**
+- Gestion complète des membres et adhésions
+- Profils détaillés et annuaire des membres
+- Gestion des événements avec inscriptions
+- Base de données des lieux de rencontre
+- Espace membre sécurisé avec tableau de bord
+- Paiement des cotisations via Stripe
+- Système de messagerie interne
+- Interface d'administration
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/b1f28ab8-a100-45b6-a6e0-0b9aa0decfa3) and start prompting.
+## Prérequis
 
-Changes made via Lovable will be committed automatically to this repo.
+- Un compte [Supabase](https://supabase.com)
+- [Docker](https://www.docker.com/products/docker-desktop/) et Docker Compose (pour le déploiement conteneurisé)
+- Node.js v16+ et npm (pour le développement local)
 
-**Use your preferred IDE**
+## Installation et déploiement
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### 1. Cloner le dépôt
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+```bash
+git clone https://github.com/votre-organisation/breizhteam-connect-hub.git
+cd breizhteam-connect-hub
+```
 
-Follow these steps:
+### 2. Configuration des variables d'environnement
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+Créez un fichier `.env` à la racine du projet avec les variables suivantes:
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+```env
+SUPABASE_URL=votre_url_supabase
+SUPABASE_ANON_KEY=votre_clé_anon_supabase
+```
 
-# Step 3: Install the necessary dependencies.
-npm i
+Pour obtenir ces informations:
+1. Connectez-vous à votre [Supabase Dashboard](https://app.supabase.io/)
+2. Sélectionnez votre projet
+3. Allez dans Settings > API
+4. Copiez l'URL et la clé anon
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+### 3. Déploiement avec Docker (recommandé pour la production)
+
+```bash
+# Construire et démarrer les conteneurs
+docker-compose up -d
+
+# Vérifier que tout fonctionne
+docker-compose logs
+```
+
+L'application sera accessible à l'adresse [http://localhost](http://localhost).
+
+### 4. Développement local (sans Docker)
+
+```bash
+# Installer les dépendances
+npm install
+
+# Démarrer le serveur de développement
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+L'application sera accessible à l'adresse [http://localhost:8080](http://localhost:8080).
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Structure de la base de données Supabase
 
-**Use GitHub Codespaces**
+Assurez-vous que les tables suivantes sont présentes dans votre base de données Supabase:
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+### Tables principales
+- `profiles` - Informations des utilisateurs
+- `venues` - Lieux de rencontre
+- `events` - Événements
+- `event_registrations` - Inscriptions aux événements
+- `messages` - Système de messagerie
 
-## What technologies are used for this project?
+### Configuration Supabase Auth
 
-This project is built with:
+Activez l'authentification par email dans votre projet Supabase:
+1. Allez dans Authentication > Settings
+2. Activez Email auth
+3. Configurez les redirections pour les emails de confirmation
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## Déploiement sur VPS Hostinger
 
-## How can I deploy this project?
+Pour déployer sur un VPS Hostinger:
 
-Simply open [Lovable](https://lovable.dev/projects/b1f28ab8-a100-45b6-a6e0-0b9aa0decfa3) and click on Share -> Publish.
+1. Connectez-vous à votre VPS via SSH
+2. Installez Docker et Docker Compose
+3. Clonez le dépôt
+4. Configurez les variables d'environnement
+5. Lancez l'application avec Docker Compose
 
-## Can I connect a custom domain to my Lovable project?
+```bash
+# Sur votre VPS Hostinger
+apt-get update
+apt-get install -y docker.io docker-compose git
 
-Yes it is!
+git clone https://github.com/votre-organisation/breizhteam-connect-hub.git
+cd breizhteam-connect-hub
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+# Créez votre fichier .env avec les variables Supabase
+touch .env
+echo "SUPABASE_URL=votre_url_supabase" >> .env
+echo "SUPABASE_ANON_KEY=votre_clé_anon_supabase" >> .env
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+# Démarrez l'application
+docker-compose up -d
+```
+
+## Maintenance et mise à jour
+
+Pour mettre à jour l'application:
+
+```bash
+# Arrêter les conteneurs
+docker-compose down
+
+# Tirer les dernières modifications
+git pull
+
+# Reconstruire et redémarrer les conteneurs
+docker-compose up -d --build
+```
+
+## Support
+
+Pour toute question ou assistance, veuillez contacter l'équipe de développement à support@breizhteam.fr.
+
+---
+
+Développé avec ❤️ pour Breizhteam Connections
