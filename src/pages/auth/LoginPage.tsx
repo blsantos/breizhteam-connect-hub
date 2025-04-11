@@ -9,13 +9,14 @@ import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 import { Facebook, Linkedin, Mail } from 'lucide-react';
 import { FaGoogle } from "react-icons/fa";
+import { Provider } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 
 const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { signIn } = useAuth();
+  const { signIn, signInWithOAuth } = useAuth();
   const navigate = useNavigate();
   const { toast: uiToast } = useToast();
 
@@ -39,18 +40,11 @@ const LoginPage: React.FC = () => {
     }
   };
 
-  const handleSocialLogin = async (provider: 'facebook' | 'google' | 'linkedin_oidc') => {
+  const handleSocialLogin = async (provider: Provider) => {
     try {
-      const { data, error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: {
-          redirectTo: `${window.location.origin}/dashboard`,
-        },
+      await signInWithOAuth(provider, {
+        redirectTo: `${window.location.origin}/dashboard`,
       });
-
-      if (error) {
-        throw error;
-      }
     } catch (error: any) {
       console.error(`Social login error with ${provider}:`, error);
       uiToast({

@@ -1,7 +1,6 @@
-
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { User } from '@supabase/supabase-js';
+import { User, Provider } from '@supabase/supabase-js';
 
 type AuthContextType = {
   user: User | null;
@@ -11,7 +10,7 @@ type AuthContextType = {
   signUp: (email: string, password: string, userData: any) => Promise<any>;
   signOut: () => Promise<void>;
   updateProfile: (data: any) => Promise<any>;
-  signInWithOAuth: (provider: string, options?: any) => Promise<any>;
+  signInWithOAuth: (provider: Provider, options?: any) => Promise<any>;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -86,7 +85,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return data;
   };
 
-  const signInWithOAuth = async (provider: string, options?: any) => {
+  const signInWithOAuth = async (provider: Provider, options?: any) => {
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider,
       options
