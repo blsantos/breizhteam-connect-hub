@@ -21,26 +21,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check active sessions and sets the user
-    const getSession = async () => {
-      const { data, error } = await supabase.auth.getSession();
-      
-      if (error) {
-        console.error('Error fetching session:', error);
-      }
-      
-      if (data?.session) {
-        setUser(data.session.user);
-        await fetchProfile(data.session.user.id);
-      }
-      
-      setLoading(false);
-    };
-
-    getSession();
-
-    // Listen for changes on auth state
-    const { data: authListener } = supabase.auth.onAuthStateChange(
+    // Set up auth state listener FIRST
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         if (session?.user) {
           setUser(session.user);
@@ -53,10 +35,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     );
 
-    return () => {
-      if (authListener?.subscription) {
-        authListener.subscription.unsubscribe();
+    // THEN check for existing session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) {
+        setUser(session.user);
+        fetchProfile(session.user.id);
       }
+      setLoading(false);
+    });
+
+    return () => {
+      subscription.unsubscribe();
     };
   }, []);
 
@@ -99,6 +88,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signUp = async (email: string, password: string, userData: any) => {
+    console.log("Tentative d'inscription avec:", { email, userData });
+    
     const { data: authData, error: authError } = await supabase.auth.signUp({ 
       email, 
       password,
@@ -112,8 +103,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
     
     if (authError) {
+      console.error("Erreur d'authentification:", authError);
       throw authError;
     }
+
+    console.log("Inscription réussie:", authData);
 
     // Create profile
     if (authData?.user) {
@@ -131,8 +125,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         ]);
 
       if (profileError) {
+        console.error("Erreur de création de profil:", profileError);
         throw profileError;
       }
+      
+      console.log("Profil créé avec succès");
     }
 
     return authData;

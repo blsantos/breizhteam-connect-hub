@@ -1,40 +1,15 @@
 
 import { createClient } from '@supabase/supabase-js';
 
-// Check for environment variables
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// Utiliser directement les URL et clés de notre projet Supabase
+const supabaseUrl = "https://bgieeteqxauvxturghgl.supabase.co";
+const supabaseAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJnaWVldGVxeGF1dnh0dXJnaGdsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDQ0MTA5NTcsImV4cCI6MjA1OTk4Njk1N30.hUhdRDU1vz25qzzfpL8P7v74p7TWRplQ6p9TtRqqTvk";
 
-// For development only - use mock client when credentials are missing
-if (!supabaseUrl || !supabaseAnonKey) {
-  console.warn(
-    'Supabase credentials missing. Using mock client. Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY environment variables.'
-  );
-}
-
-// Create a mock client when credentials are missing to prevent runtime errors
-const createMockClient = () => {
-  return {
-    auth: {
-      getSession: () => Promise.resolve({ data: { session: null }, error: null }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
-      signInWithPassword: () => Promise.resolve({ data: null, error: new Error('Mock auth not available') }),
-      signUp: () => Promise.resolve({ data: null, error: new Error('Mock auth not available') }),
-      signOut: () => Promise.resolve({ error: null }),
-    },
-    from: () => ({
-      select: () => ({
-        eq: () => ({
-          single: () => Promise.resolve({ data: null, error: null }),
-        }),
-        insert: () => Promise.resolve({ data: null, error: null }),
-        update: () => Promise.resolve({ data: null, error: null }),
-      }),
-    }),
-  };
-};
-
-// Create either a real client or a mock client
-export const supabase = supabaseUrl && supabaseAnonKey 
-  ? createClient(supabaseUrl, supabaseAnonKey)
-  : createMockClient() as unknown as ReturnType<typeof createClient>;
+// Créer le client Supabase avec les paramètres d'authentification appropriés
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    storage: localStorage
+  }
+});
