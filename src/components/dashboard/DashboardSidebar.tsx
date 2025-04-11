@@ -58,57 +58,57 @@ const DashboardSidebar: React.FC = () => {
           <SidebarGroupLabel>Navigation</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              <SidebarMenuItem active={isActive('/dashboard')}>
+              <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                  <a href="/dashboard">
+                  <a href="/dashboard" data-active={isActive('/dashboard')}>
                     <Home className="h-5 w-5" />
                     <span>Tableau de bord</span>
                   </a>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              <SidebarMenuItem active={isActive('/events')}>
+              <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                  <a href="/events">
+                  <a href="/events" data-active={isActive('/events')}>
                     <Calendar className="h-5 w-5" />
                     <span>Événements</span>
                   </a>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              <SidebarMenuItem active={isActive('/venues')}>
+              <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                  <a href="/venues">
+                  <a href="/venues" data-active={isActive('/venues')}>
                     <MapPin className="h-5 w-5" />
                     <span>Lieux de rencontre</span>
                   </a>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              <SidebarMenuItem active={isActive('/members')}>
+              <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                  <a href="/members">
+                  <a href="/members" data-active={isActive('/members')}>
                     <Users className="h-5 w-5" />
                     <span>Annuaire</span>
                   </a>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              <SidebarMenuItem active={isActive('/messages')}>
+              <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                  <a href="/messages">
+                  <a href="/messages" data-active={isActive('/messages')}>
                     <MessageSquare className="h-5 w-5" />
                     <span>Messages</span>
                   </a>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              <SidebarMenuItem active={isActive('/notifications')}>
+              <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                  <a href="/notifications">
+                  <a href="/notifications" data-active={isActive('/notifications')}>
                     <Bell className="h-5 w-5" />
                     <span>Notifications</span>
                   </a>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              <SidebarMenuItem active={isActive('/documents')}>
+              <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                  <a href="/documents">
+                  <a href="/documents" data-active={isActive('/documents')}>
                     <FileText className="h-5 w-5" />
                     <span>Documents</span>
                   </a>
@@ -122,17 +122,17 @@ const DashboardSidebar: React.FC = () => {
           <SidebarGroupLabel>Mon Compte</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              <SidebarMenuItem active={isActive('/profile')}>
+              <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                  <a href="/profile">
+                  <a href="/profile" data-active={isActive('/profile')}>
                     <User className="h-5 w-5" />
                     <span>Profil</span>
                   </a>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              <SidebarMenuItem active={isActive('/settings')}>
+              <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                  <a href="/settings">
+                  <a href="/settings" data-active={isActive('/settings')}>
                     <Settings className="h-5 w-5" />
                     <span>Paramètres</span>
                   </a>
@@ -147,9 +147,9 @@ const DashboardSidebar: React.FC = () => {
             <SidebarGroupLabel>Administration</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                <SidebarMenuItem active={isActive('/admin')}>
+                <SidebarMenuItem>
                   <SidebarMenuButton asChild>
-                    <a href="/admin">
+                    <a href="/admin" data-active={isActive('/admin')}>
                       <ShieldCheck className="h-5 w-5" />
                       <span>Administration</span>
                     </a>
