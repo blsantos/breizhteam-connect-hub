@@ -37,4 +37,4 @@ const createMockClient = () => {
 // Create either a real client or a mock client
 export const supabase = supabaseUrl && supabaseAnonKey 
   ? createClient(supabaseUrl, supabaseAnonKey)
-  : createMockClient() as ReturnType<typeof createClient>;
+  : createMockClient() as unknown as ReturnType<typeof createClient>;
