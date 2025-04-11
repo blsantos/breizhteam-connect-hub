@@ -11,6 +11,7 @@ type AuthContextType = {
   signUp: (email: string, password: string, userData: any) => Promise<any>;
   signOut: () => Promise<void>;
   updateProfile: (data: any) => Promise<any>;
+  signInWithOAuth: (provider: string, options?: any) => Promise<any>;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -77,6 +78,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signIn = async (email: string, password: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    
+    if (error) {
+      throw error;
+    }
+
+    return data;
+  };
+
+  const signInWithOAuth = async (provider: string, options?: any) => {
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options
+    });
     
     if (error) {
       throw error;
@@ -158,7 +172,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     signIn,
     signUp,
     signOut,
-    updateProfile
+    updateProfile,
+    signInWithOAuth
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

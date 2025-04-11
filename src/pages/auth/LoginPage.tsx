@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -7,6 +6,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { useToast } from '@/hooks/use-toast';
+import { Separator } from '@/components/ui/separator';
+import { Facebook, Linkedin, Mail } from 'lucide-react';
+import { FaGoogle } from "react-icons/fa";
+import { supabase } from '@/lib/supabase';
 
 const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -33,6 +36,28 @@ const LoginPage: React.FC = () => {
       });
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleSocialLogin = async (provider: 'facebook' | 'google' | 'linkedin_oidc') => {
+    try {
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: `${window.location.origin}/dashboard`,
+        },
+      });
+
+      if (error) {
+        throw error;
+      }
+    } catch (error: any) {
+      console.error(`Social login error with ${provider}:`, error);
+      uiToast({
+        title: 'Erreur de connexion',
+        description: error.message || `Erreur lors de la connexion avec ${provider}.`,
+        variant: 'destructive',
+      });
     }
   };
 
@@ -77,6 +102,41 @@ const LoginPage: React.FC = () => {
           {isLoading ? 'Connexion en cours...' : 'Se connecter'}
         </Button>
       </form>
+
+      <div className="relative my-6">
+        <Separator />
+        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-2 text-sm text-gray-500">
+          Ou connectez-vous avec
+        </span>
+      </div>
+
+      <div className="grid grid-cols-3 gap-3">
+        <Button 
+          variant="outline" 
+          className="w-full" 
+          onClick={() => handleSocialLogin('facebook')}
+        >
+          <Facebook className="mr-2 h-4 w-4" />
+          Facebook
+        </Button>
+        <Button 
+          variant="outline" 
+          className="w-full" 
+          onClick={() => handleSocialLogin('google')}
+        >
+          <FaGoogle className="mr-2 h-4 w-4" />
+          Google
+        </Button>
+        <Button 
+          variant="outline" 
+          className="w-full" 
+          onClick={() => handleSocialLogin('linkedin_oidc')}
+        >
+          <Linkedin className="mr-2 h-4 w-4" />
+          LinkedIn
+        </Button>
+      </div>
+
       <div className="mt-6 text-center">
         <p className="text-sm text-gray-600">
           Pas encore membre ?{' '}
