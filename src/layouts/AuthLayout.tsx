@@ -22,11 +22,16 @@ const AuthLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 py-6 px-4 sm:px-6 lg:px-8">
-      <div className="mb-6 w-full max-w-xs">
+      <div className="w-full max-w-xs mb-6 flex justify-center">
         <Logo size="large" />
       </div>
-      <div className="max-w-md w-full bg-white shadow-md rounded-lg p-6 sm:p-8">
+      <div className="w-full max-w-md bg-white shadow-md rounded-lg p-6 sm:p-8">
         <Outlet />
+      </div>
+      <div className="mt-4 text-center text-sm text-gray-500">
+        <a href="/" className="text-breizhteam-orange hover:underline">
+          Retour à l'accueil
+        </a>
       </div>
     </div>
   );

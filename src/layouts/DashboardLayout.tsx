@@ -6,10 +6,12 @@ import DashboardSidebar from '@/components/dashboard/DashboardSidebar';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { toast } from 'sonner';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const DashboardLayout: React.FC = () => {
   const { user, profile, loading } = useAuth();
   const location = useLocation();
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     console.log('Dashboard Layout - User:', user);
@@ -64,7 +66,7 @@ const DashboardLayout: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col md:flex-row w-full">
       <DashboardSidebar />
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col w-full">
         <DashboardHeader />
         <main className="flex-1 p-4 md:p-6 bg-gray-50 overflow-auto">
           <div className="lg:hidden mb-4">

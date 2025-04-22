@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
-import { Facebook, Linkedin, Mail, AlertCircle } from 'lucide-react';
+import { Facebook, Linkedin, AlertCircle, Loader2 } from 'lucide-react';
 import { FaGoogle } from "react-icons/fa";
 import { Provider } from '@supabase/supabase-js';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -27,8 +27,21 @@ const LoginPage: React.FC = () => {
     setIsLoading(true);
     setError(null);
 
+    if (!email || !password) {
+      setError("Veuillez remplir tous les champs");
+      setIsLoading(false);
+      return;
+    }
+
     try {
-      await signIn(email, password);
+      console.log('Tentative de connexion avec:', { email, password });
+      const { error: signInError } = await signIn(email, password);
+      
+      if (signInError) {
+        console.error('Erreur de connexion:', signInError);
+        throw signInError;
+      }
+      
       toast.success('Connexion réussie');
       navigate('/dashboard');
     } catch (error: any) {
@@ -36,7 +49,7 @@ const LoginPage: React.FC = () => {
       
       // Message d'erreur plus convivial en français
       let errorMessage = 'Identifiants invalides. Veuillez réessayer.';
-      if (error.message.includes('Invalid login credentials')) {
+      if (error.message && error.message.includes('Invalid login credentials')) {
         errorMessage = 'Email ou mot de passe incorrect.';
       }
       
@@ -114,7 +127,12 @@ const LoginPage: React.FC = () => {
           className="w-full bg-breizhteam-orange hover:bg-opacity-90" 
           disabled={isLoading}
         >
-          {isLoading ? 'Connexion en cours...' : 'Se connecter'}
+          {isLoading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Connexion en cours...
+            </>
+          ) : 'Se connecter'}
         </Button>
       </form>
 
