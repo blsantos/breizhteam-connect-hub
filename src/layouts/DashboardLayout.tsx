@@ -1,3 +1,4 @@
+
 import React, { useEffect } from 'react';
 import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -47,7 +48,10 @@ const DashboardLayout: React.FC = () => {
             Votre inscription est en cours de validation par notre équipe. Vous recevrez un email dès que votre compte sera approuvé.
           </p>
           <button
-            onClick={() => useAuth().signOut()}
+            onClick={() => {
+              const { signOut } = useAuth();
+              signOut();
+            }}
             className="w-full bg-breizhteam-orange text-white py-2 px-4 rounded-md hover:bg-opacity-90 transition-all"
           >
             Se déconnecter
@@ -58,11 +62,11 @@ const DashboardLayout: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex w-full">
+    <div className="min-h-screen flex flex-col md:flex-row w-full">
       <DashboardSidebar />
       <div className="flex-1 flex flex-col">
         <DashboardHeader />
-        <main className="flex-1 p-4 md:p-6 bg-gray-50">
+        <main className="flex-1 p-4 md:p-6 bg-gray-50 overflow-auto">
           <div className="lg:hidden mb-4">
             <SidebarTrigger />
           </div>

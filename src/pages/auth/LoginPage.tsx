@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -7,15 +8,16 @@ import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
-import { Facebook, Linkedin, Mail } from 'lucide-react';
+import { Facebook, Linkedin, Mail, AlertCircle } from 'lucide-react';
 import { FaGoogle } from "react-icons/fa";
 import { Provider } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const { signIn, signInWithOAuth } = useAuth();
   const navigate = useNavigate();
   const { toast: uiToast } = useToast();
@@ -23,6 +25,7 @@ const LoginPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    setError(null);
 
     try {
       await signIn(email, password);
@@ -30,9 +33,18 @@ const LoginPage: React.FC = () => {
       navigate('/dashboard');
     } catch (error: any) {
       console.error('Login error:', error);
+      
+      // Message d'erreur plus convivial en français
+      let errorMessage = 'Identifiants invalides. Veuillez réessayer.';
+      if (error.message.includes('Invalid login credentials')) {
+        errorMessage = 'Email ou mot de passe incorrect.';
+      }
+      
+      setError(errorMessage);
+      
       uiToast({
         title: 'Erreur de connexion',
-        description: error.message || 'Identifiants invalides. Veuillez réessayer.',
+        description: errorMessage,
         variant: 'destructive',
       });
     } finally {
@@ -47,6 +59,7 @@ const LoginPage: React.FC = () => {
       });
     } catch (error: any) {
       console.error(`Social login error with ${provider}:`, error);
+      setError(`Erreur lors de la connexion avec ${provider}.`);
       uiToast({
         title: 'Erreur de connexion',
         description: error.message || `Erreur lors de la connexion avec ${provider}.`,
@@ -60,6 +73,14 @@ const LoginPage: React.FC = () => {
       <h2 className="text-2xl font-bold text-center text-gray-800 mb-6">
         Connexion
       </h2>
+      
+      {error && (
+        <Alert variant="destructive" className="mb-4">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+      
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
@@ -104,14 +125,14 @@ const LoginPage: React.FC = () => {
         </span>
       </div>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Button 
           variant="outline" 
           className="w-full" 
           onClick={() => handleSocialLogin('facebook')}
         >
           <Facebook className="mr-2 h-4 w-4" />
-          Facebook
+          <span className="sm:inline hidden">Facebook</span>
         </Button>
         <Button 
           variant="outline" 
@@ -119,7 +140,7 @@ const LoginPage: React.FC = () => {
           onClick={() => handleSocialLogin('google')}
         >
           <FaGoogle className="mr-2 h-4 w-4" />
-          Google
+          <span className="sm:inline hidden">Google</span>
         </Button>
         <Button 
           variant="outline" 
@@ -127,7 +148,7 @@ const LoginPage: React.FC = () => {
           onClick={() => handleSocialLogin('linkedin_oidc')}
         >
           <Linkedin className="mr-2 h-4 w-4" />
-          LinkedIn
+          <span className="sm:inline hidden">LinkedIn</span>
         </Button>
       </div>
 
