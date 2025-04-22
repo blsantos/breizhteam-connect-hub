@@ -43,6 +43,11 @@ const App = () => (
               {/* Public Routes */}
               <Route element={<MainLayout />}>
                 <Route path="/" element={<HomePage />} />
+                <Route path="/events" element={<EventsPage />} />
+                <Route path="/events/:id" element={<EventDetailPage />} />
+                <Route path="/venues" element={<VenuesPage />} />
+                <Route path="/venues/:id" element={<VenueDetailPage />} />
+                <Route path="/members" element={<MembersPage />} />
               </Route>
 
               {/* Auth Routes */}
@@ -51,15 +56,10 @@ const App = () => (
                 <Route path="/register" element={<RegisterPage />} />
               </Route>
 
-              {/* Member Dashboard Routes */}
+              {/* Protected Member Dashboard Routes */}
               <Route element={<DashboardLayout />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
-                <Route path="/members" element={<MembersPage />} />
-                <Route path="/events" element={<EventsPage />} />
-                <Route path="/events/:id" element={<EventDetailPage />} />
-                <Route path="/venues" element={<VenuesPage />} />
-                <Route path="/venues/:id" element={<VenueDetailPage />} />
               </Route>
 
               {/* Admin Routes */}
@@ -78,3 +78,4 @@ const App = () => (
 );
 
 export default App;
+
