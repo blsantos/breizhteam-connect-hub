@@ -8,8 +8,8 @@ import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
-import { Facebook, Linkedin, AlertCircle, Loader2 } from 'lucide-react';
-import { FaGoogle } from "react-icons/fa";
+import { AlertCircle, Loader2 } from 'lucide-react';
+import { FaGoogle, FaFacebook, FaLinkedin } from "react-icons/fa";
 import { Provider } from '@supabase/supabase-js';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
@@ -109,9 +109,9 @@ const LoginPage: React.FC = () => {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="password">Mot de passe</Label>
-            <a href="#" className="text-xs text-breizhteam-orange hover:underline">
+            <Link to="/forgot-password" className="text-xs text-breizhteam-orange hover:underline">
               Mot de passe oublié ?
-            </a>
+            </Link>
           </div>
           <Input
             id="password"
@@ -124,7 +124,7 @@ const LoginPage: React.FC = () => {
         </div>
         <Button 
           type="submit" 
-          className="w-full bg-breizhteam-orange hover:bg-opacity-90" 
+          className="w-full bg-breizhteam-orange hover:bg-opacity-90 text-white" 
           disabled={isLoading}
         >
           {isLoading ? (
@@ -143,30 +143,30 @@ const LoginPage: React.FC = () => {
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-3">
         <Button 
           variant="outline" 
-          className="w-full" 
+          className="flex justify-center items-center" 
           onClick={() => handleSocialLogin('facebook')}
         >
-          <Facebook className="mr-2 h-4 w-4" />
-          <span className="sm:inline hidden">Facebook</span>
+          <FaFacebook className="text-[#1877F2]" />
+          <span className="sr-only">Facebook</span>
         </Button>
         <Button 
           variant="outline" 
-          className="w-full" 
+          className="flex justify-center items-center" 
           onClick={() => handleSocialLogin('google')}
         >
-          <FaGoogle className="mr-2 h-4 w-4" />
-          <span className="sm:inline hidden">Google</span>
+          <FaGoogle className="text-[#DB4437]" />
+          <span className="sr-only">Google</span>
         </Button>
         <Button 
           variant="outline" 
-          className="w-full" 
+          className="flex justify-center items-center" 
           onClick={() => handleSocialLogin('linkedin_oidc')}
         >
-          <Linkedin className="mr-2 h-4 w-4" />
-          <span className="sm:inline hidden">LinkedIn</span>
+          <FaLinkedin className="text-[#0A66C2]" />
+          <span className="sr-only">LinkedIn</span>
         </Button>
       </div>
 

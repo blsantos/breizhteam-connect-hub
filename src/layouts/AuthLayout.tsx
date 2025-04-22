@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import Logo from '@/components/shared/Logo';
 
@@ -21,17 +21,21 @@ const AuthLayout: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 py-6 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-xs mb-6 flex justify-center">
-        <Logo size="large" />
-      </div>
-      <div className="w-full max-w-md bg-white shadow-md rounded-lg p-6 sm:p-8">
-        <Outlet />
-      </div>
-      <div className="mt-4 text-center text-sm text-gray-500">
-        <a href="/" className="text-breizhteam-orange hover:underline">
-          Retour à l'accueil
-        </a>
+    <div className="min-h-screen bg-white flex flex-col px-4 py-8 sm:px-6 sm:py-12">
+      <div className="mx-auto w-full max-w-md">
+        <div className="flex justify-center mb-8">
+          <Logo size="large" />
+        </div>
+        
+        <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-6 sm:p-8">
+          <Outlet />
+        </div>
+        
+        <div className="mt-6 text-center">
+          <Link to="/" className="text-breizhteam-orange hover:underline text-sm">
+            Retour à l'accueil
+          </Link>
+        </div>
       </div>
     </div>
   );
