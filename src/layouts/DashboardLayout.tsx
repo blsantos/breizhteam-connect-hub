@@ -1,14 +1,27 @@
-
 import React, { useEffect } from 'react';
 import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import DashboardSidebar from '@/components/dashboard/DashboardSidebar';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { toast } from 'sonner';
 
 const DashboardLayout: React.FC = () => {
   const { user, profile, loading } = useAuth();
   const location = useLocation();
+
+  useEffect(() => {
+    console.log('Dashboard Layout - User:', user);
+    console.log('Dashboard Layout - Profile:', profile);
+    
+    if (!loading && !user) {
+      toast.error('Utilisateur non connecté');
+    }
+    
+    if (profile && profile.role !== 'admin') {
+      toast.warning('Vous n\'avez pas les droits administrateur');
+    }
+  }, [user, profile, loading]);
 
   // Redirect to login if not authenticated
   if (!loading && !user) {
