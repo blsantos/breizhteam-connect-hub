@@ -13,7 +13,7 @@ const MembersPage: React.FC = () => {
   const [members, setMembers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [businessAreaFilter, setBusinessAreaFilter] = useState('');
+  const [businessAreaFilter, setBusinessAreaFilter] = useState('all');
   const [businessAreas, setBusinessAreas] = useState<string[]>([]);
   const { profile } = useAuth();
   const isAdmin = profile?.role === 'admin';
@@ -53,7 +53,7 @@ const MembersPage: React.FC = () => {
                          member.company?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          member.business_area?.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesBusinessArea = !businessAreaFilter || 
+    const matchesBusinessArea = businessAreaFilter === 'all' || 
                                member.business_area === businessAreaFilter;
     
     return matchesSearch && matchesBusinessArea;
@@ -104,7 +104,7 @@ const MembersPage: React.FC = () => {
                       <SelectValue placeholder="Secteur d'activité" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Tous les secteurs</SelectItem>
+                      <SelectItem value="all">Tous les secteurs</SelectItem>
                       {businessAreas.map((area) => (
                         <SelectItem key={area} value={area}>
                           {area}
