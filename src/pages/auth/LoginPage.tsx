@@ -6,8 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
-import { useToast } from '@/hooks/use-toast';
-import { Separator } from '@/components/ui/separator';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import { FaGoogle, FaFacebook, FaLinkedin } from "react-icons/fa";
 import { Provider } from '@supabase/supabase-js';
@@ -17,10 +15,10 @@ const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [socialLoading, setSocialLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { signIn, signInWithOAuth } = useAuth();
   const navigate = useNavigate();
-  const { toast: uiToast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,30 +33,31 @@ const LoginPage: React.FC = () => {
 
     try {
       console.log('Tentative de connexion avec:', { email, password });
-      const { error: signInError } = await signIn(email, password);
+      const { data, error: signInError } = await signIn(email, password);
       
       if (signInError) {
         console.error('Erreur de connexion:', signInError);
         throw signInError;
       }
       
-      toast.success('Connexion réussie');
+      console.log('Connexion réussie, redirection vers le tableau de bord');
       navigate('/dashboard');
     } catch (error: any) {
       console.error('Login error:', error);
       
       // Message d'erreur plus convivial en français
       let errorMessage = 'Identifiants invalides. Veuillez réessayer.';
-      if (error.message && error.message.includes('Invalid login credentials')) {
-        errorMessage = 'Email ou mot de passe incorrect.';
+      if (error.message) {
+        if (error.message.includes('Invalid login credentials')) {
+          errorMessage = 'Email ou mot de passe incorrect.';
+        } else if (error.message.includes('Email not confirmed')) {
+          errorMessage = 'Veuillez confirmer votre email avant de vous connecter.';
+        }
       }
       
       setError(errorMessage);
-      
-      uiToast({
-        title: 'Erreur de connexion',
+      toast.error('Erreur de connexion', {
         description: errorMessage,
-        variant: 'destructive',
       });
     } finally {
       setIsLoading(false);
@@ -67,22 +66,32 @@ const LoginPage: React.FC = () => {
 
   const handleSocialLogin = async (provider: Provider) => {
     try {
-      await signInWithOAuth(provider, {
-        redirectTo: `${window.location.origin}/dashboard`,
-      });
+      setSocialLoading(provider);
+      setError(null);
+      
+      console.log(`Tentative de connexion avec ${provider}`);
+      const { error } = await signInWithOAuth(provider);
+      
+      if (error) {
+        console.error(`Erreur de connexion avec ${provider}:`, error);
+        throw error;
+      }
+      
+      // No need for navigate here as the OAuth redirect will handle it
     } catch (error: any) {
-      console.error(`Social login error with ${provider}:`, error);
-      setError(`Erreur lors de la connexion avec ${provider}.`);
-      uiToast({
-        title: 'Erreur de connexion',
-        description: error.message || `Erreur lors de la connexion avec ${provider}.`,
-        variant: 'destructive',
+      console.error(`Erreur de connexion avec ${provider}:`, error);
+      
+      setError(`Erreur lors de la connexion avec ${provider}. Veuillez réessayer.`);
+      toast.error(`Erreur de connexion avec ${provider}`, {
+        description: error.message || 'Une erreur est survenue. Veuillez réessayer.',
       });
+    } finally {
+      setSocialLoading(null);
     }
   };
 
   return (
-    <div>
+    <div className="w-full">
       <h2 className="text-2xl font-bold text-center text-gray-800 mb-6">
         Connexion
       </h2>
@@ -103,6 +112,7 @@ const LoginPage: React.FC = () => {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="votre@email.com"
+            disabled={isLoading}
             required
           />
         </div>
@@ -119,6 +129,7 @@ const LoginPage: React.FC = () => {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
+            disabled={isLoading}
             required
           />
         </div>
@@ -136,36 +147,50 @@ const LoginPage: React.FC = () => {
         </Button>
       </form>
 
-      <div className="relative my-6">
-        <Separator />
-        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-2 text-sm text-gray-500">
-          Ou connectez-vous avec
-        </span>
+      <div className="relative my-6 flex items-center">
+        <div className="flex-grow border-t border-gray-300"></div>
+        <span className="flex-shrink mx-4 text-sm text-gray-500">Ou connectez-vous avec</span>
+        <div className="flex-grow border-t border-gray-300"></div>
       </div>
 
       <div className="grid grid-cols-3 gap-3">
         <Button 
           variant="outline" 
           className="flex justify-center items-center" 
+          disabled={!!socialLoading}
           onClick={() => handleSocialLogin('facebook')}
         >
-          <FaFacebook className="text-[#1877F2]" />
+          {socialLoading === 'facebook' ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <FaFacebook className="text-[#1877F2]" />
+          )}
           <span className="sr-only">Facebook</span>
         </Button>
         <Button 
           variant="outline" 
           className="flex justify-center items-center" 
+          disabled={!!socialLoading}
           onClick={() => handleSocialLogin('google')}
         >
-          <FaGoogle className="text-[#DB4437]" />
+          {socialLoading === 'google' ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <FaGoogle className="text-[#DB4437]" />
+          )}
           <span className="sr-only">Google</span>
         </Button>
         <Button 
           variant="outline" 
           className="flex justify-center items-center" 
+          disabled={!!socialLoading}
           onClick={() => handleSocialLogin('linkedin_oidc')}
         >
-          <FaLinkedin className="text-[#0A66C2]" />
+          {socialLoading === 'linkedin_oidc' ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <FaLinkedin className="text-[#0A66C2]" />
+          )}
           <span className="sr-only">LinkedIn</span>
         </Button>
       </div>
