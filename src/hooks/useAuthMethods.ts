@@ -1,4 +1,3 @@
-
 import { toast } from 'sonner';
 import { Provider } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
@@ -129,11 +128,68 @@ export const useAuthMethods = () => {
     return data;
   };
 
+  const resetPassword = async (email: string) => {
+    try {
+      console.log('Attempting password reset for:', email);
+      
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`
+      });
+      
+      if (error) {
+        console.error('Password reset error:', error);
+        toast.error('Erreur de réinitialisation de mot de passe', {
+          description: error.message
+        });
+        return { error };
+      }
+      
+      toast.success('Email de réinitialisation envoyé', {
+        description: 'Vérifiez votre boîte de réception'
+      });
+      
+      return { error: null };
+    } catch (error) {
+      console.error('Unexpected password reset error:', error);
+      toast.error('Erreur inattendue', {
+        description: 'Veuillez réessayer plus tard'
+      });
+      return { error };
+    }
+  };
+
+  const updatePassword = async (newPassword: string) => {
+    try {
+      const { error } = await supabase.auth.updateUser({ 
+        password: newPassword 
+      });
+      
+      if (error) {
+        console.error('Password update error:', error);
+        toast.error('Échec de la mise à jour du mot de passe', {
+          description: error.message
+        });
+        return { error };
+      }
+      
+      toast.success('Mot de passe mis à jour avec succès');
+      return { error: null };
+    } catch (error) {
+      console.error('Unexpected password update error:', error);
+      toast.error('Erreur inattendue', {
+        description: 'Veuillez réessayer plus tard'
+      });
+      return { error };
+    }
+  };
+
   return {
     signIn,
     signInWithOAuth,
     signUp,
     signOut,
     updateProfile,
+    resetPassword,
+    updatePassword
   };
 };

@@ -8,7 +8,15 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, session, profile, loading, setProfile } = useAuthState();
-  const { signIn, signInWithOAuth, signUp, signOut, updateProfile: updateProfileMethod } = useAuthMethods();
+  const { 
+    signIn, 
+    signInWithOAuth, 
+    signUp, 
+    signOut, 
+    updateProfile: updateProfileMethod,
+    resetPassword,
+    updatePassword
+  } = useAuthMethods();
 
   const updateProfile = async (data: any) => {
     if (!user) {
@@ -29,7 +37,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     signUp,
     signOut,
     updateProfile,
-    signInWithOAuth
+    signInWithOAuth,
+    resetPassword,
+    updatePassword
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

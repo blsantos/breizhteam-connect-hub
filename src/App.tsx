@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -19,6 +18,7 @@ import VenueDetailPage from "./pages/venues/VenueDetailPage";
 import DashboardPage from "./pages/dashboard/DashboardPage";
 import AdminPage from "./pages/admin/AdminPage";
 import NotFound from "./pages/NotFound";
+import { ForgotPasswordPage } from "./pages/auth/ForgotPasswordPage";
 
 // Layouts
 import MainLayout from "./layouts/MainLayout";
@@ -54,6 +54,7 @@ const App = () => (
               <Route element={<AuthLayout />}>
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               </Route>
 
               {/* Protected Member Dashboard Routes */}
@@ -78,4 +79,3 @@ const App = () => (
 );
 
 export default App;
-

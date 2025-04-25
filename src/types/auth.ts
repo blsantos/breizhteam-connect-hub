@@ -11,4 +11,6 @@ export type AuthContextType = {
   signOut: () => Promise<void>;
   updateProfile: (data: any) => Promise<any>;
   signInWithOAuth: (provider: Provider) => Promise<any>;
+  resetPassword: (email: string) => Promise<{ error: any }>;
+  updatePassword: (newPassword: string) => Promise<{ error: any }>;
 };
