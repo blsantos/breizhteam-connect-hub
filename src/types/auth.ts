@@ -1,0 +1,14 @@
+
+import { User, Provider, Session } from '@supabase/supabase-js';
+
+export type AuthContextType = {
+  user: User | null;
+  session: Session | null;
+  profile: any | null;
+  loading: boolean;
+  signIn: (email: string, password: string) => Promise<any>;
+  signUp: (email: string, password: string, userData: any) => Promise<any>;
+  signOut: () => Promise<void>;
+  updateProfile: (data: any) => Promise<any>;
+  signInWithOAuth: (provider: Provider) => Promise<any>;
+};
