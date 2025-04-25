@@ -1,3 +1,4 @@
+
 import { toast } from 'sonner';
 import { Provider } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
@@ -132,8 +133,12 @@ export const useAuthMethods = () => {
     try {
       console.log('Attempting password reset for:', email);
       
+      // Utiliser l'URL actuelle dynamiquement pour la redirection
+      const currentOrigin = window.location.origin;
+      console.log('Using redirect URL:', `${currentOrigin}/reset-password`);
+      
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset-password`
+        redirectTo: `${currentOrigin}/reset-password`
       });
       
       if (error) {
