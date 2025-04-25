@@ -18,7 +18,7 @@ import VenueDetailPage from "./pages/venues/VenueDetailPage";
 import DashboardPage from "./pages/dashboard/DashboardPage";
 import AdminPage from "./pages/admin/AdminPage";
 import NotFound from "./pages/NotFound";
-import { ForgotPasswordPage } from "./pages/auth/ForgotPasswordPage";
+import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 
 // Layouts
 import MainLayout from "./layouts/MainLayout";
