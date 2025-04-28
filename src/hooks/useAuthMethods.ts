@@ -1,4 +1,5 @@
 
+import React from 'react';
 import { toast } from 'sonner';
 import { Provider } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
