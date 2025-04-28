@@ -8,13 +8,21 @@ import MembersList from '@/components/members/MembersList';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
+import { X } from 'lucide-react';
 
 const MembersPage: React.FC = () => {
   const [members, setMembers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [businessAreaFilter, setBusinessAreaFilter] = useState('all');
+  const [sphereFilter, setSphereFilter] = useState('all');
+  const [cityFilter, setCityFilter] = useState('all');
+  
   const [businessAreas, setBusinessAreas] = useState<string[]>([]);
+  const [professionalSpheres, setProfessionalSpheres] = useState<string[]>([]);
+  const [cities, setCities] = useState<string[]>([]);
+  
   const { profile } = useAuth();
   const isAdmin = profile?.role === 'admin';
 
@@ -37,9 +45,14 @@ const MembersPage: React.FC = () => {
       if (data) {
         setMembers(data);
         
-        // Extract unique business areas for filter
+        // Extract unique business areas, professional spheres, and cities for filters
         const areas = [...new Set(data.map(member => member.business_area).filter(Boolean))];
+        const spheres = [...new Set(data.map(member => member.professional_sphere).filter(Boolean))];
+        const memberCities = [...new Set(data.map(member => member.city).filter(Boolean))];
+        
         setBusinessAreas(areas);
+        setProfessionalSpheres(spheres);
+        setCities(memberCities);
       }
     } catch (error) {
       console.error('Error fetching members:', error);
@@ -49,14 +62,19 @@ const MembersPage: React.FC = () => {
   };
 
   const filteredMembers = members.filter(member => {
-    const matchesSearch = member.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                         member.company?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         member.business_area?.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = 
+      member.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) || 
+      member.company?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      member.business_area?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      member.professional_sphere?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      member.city?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      member.bio?.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesBusinessArea = businessAreaFilter === 'all' || 
-                               member.business_area === businessAreaFilter;
+    const matchesBusinessArea = businessAreaFilter === 'all' || member.business_area === businessAreaFilter;
+    const matchesSphere = sphereFilter === 'all' || member.professional_sphere === sphereFilter;
+    const matchesCity = cityFilter === 'all' || member.city === cityFilter;
     
-    return matchesSearch && matchesBusinessArea;
+    return matchesSearch && matchesBusinessArea && matchesSphere && matchesCity;
   });
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -67,9 +85,31 @@ const MembersPage: React.FC = () => {
     setBusinessAreaFilter(value);
   };
 
+  const handleSphereChange = (value: string) => {
+    setSphereFilter(value);
+  };
+
+  const handleCityChange = (value: string) => {
+    setCityFilter(value);
+  };
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setBusinessAreaFilter('all');
+    setSphereFilter('all');
+    setCityFilter('all');
+  };
+
   const handleImportComplete = () => {
     fetchMembers();
   };
+
+  const activeFiltersCount = [
+    businessAreaFilter !== 'all',
+    sphereFilter !== 'all',
+    cityFilter !== 'all',
+    searchTerm !== '',
+  ].filter(Boolean).length;
 
   return (
     <div className="space-y-6">
@@ -90,21 +130,23 @@ const MembersPage: React.FC = () => {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex flex-col space-y-4 md:flex-row md:space-y-0 md:space-x-4">
+              <div className="flex flex-col space-y-4">
                 <div className="flex-1">
                   <Input
-                    placeholder="Rechercher un membre, une entreprise..."
+                    placeholder="Rechercher un membre, une entreprise, une description..."
                     value={searchTerm}
                     onChange={handleSearchChange}
+                    className="w-full"
                   />
                 </div>
-                <div className="w-full md:w-64">
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <Select value={businessAreaFilter} onValueChange={handleBusinessAreaChange}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Secteur d'activité" />
+                      <SelectValue placeholder="Domaine d'activité" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">Tous les secteurs</SelectItem>
+                      <SelectItem value="all">Tous les domaines</SelectItem>
                       {businessAreas.map((area) => (
                         <SelectItem key={area} value={area}>
                           {area}
@@ -112,7 +154,91 @@ const MembersPage: React.FC = () => {
                       ))}
                     </SelectContent>
                   </Select>
+                  
+                  <Select value={sphereFilter} onValueChange={handleSphereChange}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Sphère professionnelle" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Toutes les sphères</SelectItem>
+                      {professionalSpheres.map((sphere) => (
+                        <SelectItem key={sphere} value={sphere}>
+                          {sphere}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  
+                  <Select value={cityFilter} onValueChange={handleCityChange}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Ville" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Toutes les villes</SelectItem>
+                      {cities.map((city) => (
+                        <SelectItem key={city} value={city}>
+                          {city}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
+              </div>
+
+              {activeFiltersCount > 0 && (
+                <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap gap-2 items-center">
+                    <span className="text-sm text-muted-foreground mr-2">Filtres actifs:</span>
+                    {businessAreaFilter !== 'all' && (
+                      <Badge variant="secondary" className="flex items-center gap-1">
+                        {businessAreaFilter}
+                        <X 
+                          className="h-3 w-3 cursor-pointer" 
+                          onClick={() => setBusinessAreaFilter('all')}
+                        />
+                      </Badge>
+                    )}
+                    {sphereFilter !== 'all' && (
+                      <Badge variant="secondary" className="flex items-center gap-1">
+                        {sphereFilter}
+                        <X 
+                          className="h-3 w-3 cursor-pointer" 
+                          onClick={() => setSphereFilter('all')}
+                        />
+                      </Badge>
+                    )}
+                    {cityFilter !== 'all' && (
+                      <Badge variant="secondary" className="flex items-center gap-1">
+                        {cityFilter}
+                        <X 
+                          className="h-3 w-3 cursor-pointer" 
+                          onClick={() => setCityFilter('all')}
+                        />
+                      </Badge>
+                    )}
+                    {searchTerm && (
+                      <Badge variant="secondary" className="flex items-center gap-1">
+                        Recherche: "{searchTerm}"
+                        <X 
+                          className="h-3 w-3 cursor-pointer" 
+                          onClick={() => setSearchTerm('')}
+                        />
+                      </Badge>
+                    )}
+                  </div>
+                  <button 
+                    onClick={clearFilters}
+                    className="text-sm text-muted-foreground hover:text-foreground underline"
+                  >
+                    Effacer tous les filtres
+                  </button>
+                </div>
+              )}
+
+              <div className="mt-2">
+                <p className="text-sm text-muted-foreground">
+                  {filteredMembers.length} membre{filteredMembers.length !== 1 ? 's' : ''} trouvé{filteredMembers.length !== 1 ? 's' : ''}
+                </p>
               </div>
 
               <MembersList members={filteredMembers} loading={loading} />

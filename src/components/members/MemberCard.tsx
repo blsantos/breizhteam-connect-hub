@@ -4,7 +4,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MapPin, Building, Phone, Mail, ExternalLink, Linkedin, Twitter, Facebook, Instagram } from 'lucide-react';
+import { MapPin, Building, Phone, Mail, ExternalLink, Linkedin, Twitter, Facebook, Instagram, Info } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface MemberCardProps {
   member: {
@@ -13,6 +14,7 @@ interface MemberCardProps {
     company?: string;
     position?: string;
     business_area?: string;
+    professional_sphere?: string;
     phone?: string;
     email?: string;
     bio?: string;
@@ -22,6 +24,9 @@ interface MemberCardProps {
     facebook_url?: string;
     instagram_url?: string;
     profile_image_url?: string;
+    city?: string;
+    address?: string;
+    member_type?: string;
   };
 }
 
@@ -36,8 +41,8 @@ const MemberCard: React.FC<MemberCardProps> = ({ member }) => {
   };
 
   return (
-    <Card className="overflow-hidden">
-      <CardContent className="p-4">
+    <Card className="overflow-hidden h-full flex flex-col">
+      <CardContent className="p-4 flex flex-col h-full">
         <div className="flex items-start space-x-4">
           <Avatar className="h-14 w-14">
             <AvatarImage src={member.profile_image_url} alt={member.full_name} />
@@ -54,21 +59,48 @@ const MemberCard: React.FC<MemberCardProps> = ({ member }) => {
                 <span>{member.company}</span>
               </div>
             )}
-            {member.business_area && (
-              <Badge variant="outline" className="mt-1">
-                {member.business_area}
-              </Badge>
-            )}
+            <div className="flex flex-wrap gap-1 mt-1">
+              {member.business_area && (
+                <Badge variant="outline">
+                  {member.business_area}
+                </Badge>
+              )}
+              {member.professional_sphere && member.professional_sphere !== member.business_area && (
+                <Badge variant="secondary">
+                  {member.professional_sphere}
+                </Badge>
+              )}
+              {member.member_type && (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Badge variant="default" className="bg-breizhteam-orange">
+                        {member.member_type}
+                      </Badge>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Type de membre</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              )}
+            </div>
           </div>
         </div>
 
         {member.bio && (
-          <div className="mt-3 text-sm">
+          <div className="mt-3 text-sm flex-grow">
             <p className="line-clamp-3">{member.bio}</p>
           </div>
         )}
 
         <div className="mt-4 grid gap-2">
+          {member.city && (
+            <div className="flex items-center text-sm">
+              <MapPin className="h-3.5 w-3.5 mr-2 text-muted-foreground" />
+              <span>{member.city}</span>
+            </div>
+          )}
           {member.phone && (
             <div className="flex items-center text-sm">
               <Phone className="h-3.5 w-3.5 mr-2 text-muted-foreground" />
@@ -85,7 +117,7 @@ const MemberCard: React.FC<MemberCardProps> = ({ member }) => {
 
         <div className="mt-4 flex flex-wrap gap-2">
           {member.website && (
-            <a href={member.website} target="_blank" rel="noopener noreferrer">
+            <a href={member.website.startsWith('http') ? member.website : `https://${member.website}`} target="_blank" rel="noopener noreferrer">
               <Button variant="outline" size="sm">
                 <ExternalLink className="h-3.5 w-3.5 mr-1" />
                 Site web
@@ -93,28 +125,28 @@ const MemberCard: React.FC<MemberCardProps> = ({ member }) => {
             </a>
           )}
           {member.linkedin_url && (
-            <a href={member.linkedin_url} target="_blank" rel="noopener noreferrer">
+            <a href={member.linkedin_url.startsWith('http') ? member.linkedin_url : `https://${member.linkedin_url}`} target="_blank" rel="noopener noreferrer">
               <Button variant="outline" size="sm">
                 <Linkedin className="h-3.5 w-3.5" />
               </Button>
             </a>
           )}
           {member.twitter_url && (
-            <a href={member.twitter_url} target="_blank" rel="noopener noreferrer">
+            <a href={member.twitter_url.startsWith('http') ? member.twitter_url : `https://${member.twitter_url}`} target="_blank" rel="noopener noreferrer">
               <Button variant="outline" size="sm">
                 <Twitter className="h-3.5 w-3.5" />
               </Button>
             </a>
           )}
           {member.facebook_url && (
-            <a href={member.facebook_url} target="_blank" rel="noopener noreferrer">
+            <a href={member.facebook_url.startsWith('http') ? member.facebook_url : `https://${member.facebook_url}`} target="_blank" rel="noopener noreferrer">
               <Button variant="outline" size="sm">
                 <Facebook className="h-3.5 w-3.5" />
               </Button>
             </a>
           )}
           {member.instagram_url && (
-            <a href={member.instagram_url} target="_blank" rel="noopener noreferrer">
+            <a href={member.instagram_url.startsWith('http') ? member.instagram_url : `https://${member.instagram_url}`} target="_blank" rel="noopener noreferrer">
               <Button variant="outline" size="sm">
                 <Instagram className="h-3.5 w-3.5" />
               </Button>
