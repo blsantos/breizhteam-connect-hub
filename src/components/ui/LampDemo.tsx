@@ -6,7 +6,7 @@ import { LampContainer } from "@/components/ui/lamp";
 
 export function LampDemo() {
   return (
-    <LampContainer>
+    <LampContainer className="min-h-[calc(100vh-4rem)]">
       <motion.h1
         initial={{ opacity: 0.5, y: 100 }}
         whileInView={{ opacity: 1, y: 0 }}
