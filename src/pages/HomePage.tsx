@@ -1,9 +1,9 @@
-
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Calendar, MapPin, Users, ArrowRight } from 'lucide-react';
+import { LampDemo } from '@/components/ui/LampDemo';
 
 const HomePage: React.FC = () => {
   const navigate = useNavigate();
@@ -62,42 +62,8 @@ const HomePage: React.FC = () => {
 
   return (
     <div>
-      {/* Hero Section */}
-      <section className="relative bg-gray-900 text-white overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-r from-black to-transparent opacity-90"></div>
-          <img 
-            src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" 
-            alt="Bretagne" 
-            className="w-full h-full object-cover"
-          />
-        </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32 lg:py-40 relative z-10">
-          <div className="max-w-3xl">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Breizhteam Connections
-            </h1>
-            <p className="text-xl md:text-2xl mb-8">
-              Le réseau d'entrepreneurs en Bretagne qui connecte les talents, développe les opportunités et valorise le territoire.
-            </p>
-            <div className="flex flex-wrap gap-4">
-              <Button 
-                className="bg-breizhteam-orange hover:bg-opacity-90 text-white px-6 py-3"
-                onClick={() => navigate('/register')}
-              >
-                Rejoindre le réseau
-              </Button>
-              <Button 
-                variant="outline" 
-                className="border-white text-white hover:bg-white hover:text-gray-900 px-6 py-3"
-                onClick={() => navigate('/events')}
-              >
-                Découvrir nos événements
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Hero Section - Replaced with LampDemo */}
+      <LampDemo />
 
       {/* Benefits Section */}
       <section className="py-16 md:py-24 bg-white">

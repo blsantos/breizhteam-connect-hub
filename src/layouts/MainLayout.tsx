@@ -6,10 +6,11 @@ import Footer from '@/components/navigation/Footer';
 
 const MainLayout: React.FC = () => {
   const location = useLocation();
+  const isHomePage = location.pathname === '/';
   
   return (
     <div className="flex flex-col min-h-screen w-full">
-      <Navbar />
+      {!isHomePage && <Navbar />}
       <main className="flex-grow w-full">
         <Outlet />
       </main>
