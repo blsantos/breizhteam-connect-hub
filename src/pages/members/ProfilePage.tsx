@@ -1,4 +1,3 @@
-
 import React, { useState, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -117,7 +116,7 @@ const ProfilePage: React.FC = () => {
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (!files || files.length === 0) return;
+    if (!files || files.length === 0 || !user?.id) return;
     
     const file = files[0];
     const fileSize = file.size / 1024 / 1024; // size in MB
@@ -139,40 +138,25 @@ const ProfilePage: React.FC = () => {
     try {
       setIsUploading(true);
       
-      // Create a unique file name
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${user?.id}-${Date.now()}.${fileExt}`;
-      const filePath = `avatars/${fileName}`;
+      // Import the uploadAvatar function
+      const { uploadAvatar } = await import('@/lib/supabase-storage');
       
-      // Upload the file to Supabase Storage
-      const { error: uploadError } = await supabase.storage
-        .from('profiles')
-        .upload(filePath, file);
+      // Upload the avatar and get the public URL
+      const publicUrl = await uploadAvatar(user.id, file);
       
-      if (uploadError) {
-        throw uploadError;
-      }
+      // Update the avatar_url in form data
+      setFormData({
+        ...formData,
+        avatar_url: publicUrl,
+      });
       
-      // Get the public URL
-      const { data: publicURL } = supabase.storage
-        .from('profiles')
-        .getPublicUrl(filePath);
+      // Update the profile with new avatar URL
+      await updateProfile({
+        ...formData,
+        avatar_url: publicUrl,
+      });
       
-      if (publicURL) {
-        // Update the avatar_url in form data
-        setFormData({
-          ...formData,
-          avatar_url: publicURL.publicUrl,
-        });
-        
-        // Update the profile with new avatar URL
-        await updateProfile({
-          ...formData,
-          avatar_url: publicURL.publicUrl,
-        });
-        
-        toast.success('Photo de profil mise à jour');
-      }
+      toast.success('Photo de profil mise à jour');
     } catch (error: any) {
       console.error('Error uploading avatar:', error);
       toast.error('Erreur lors de l\'upload', {

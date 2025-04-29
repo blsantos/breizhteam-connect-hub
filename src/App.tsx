@@ -17,7 +17,16 @@ const queryClient = new QueryClient();
 const App = () => {
   // Initialize Supabase storage buckets when the app loads
   useEffect(() => {
-    initStorage().catch(console.error);
+    console.log("App mounted, initializing storage...");
+    // Use async IIFE for initialization
+    (async () => {
+      try {
+        await initStorage();
+        console.log("Storage initialization completed successfully");
+      } catch (error) {
+        console.error("Storage initialization failed:", error);
+      }
+    })();
   }, []);
   
   return (
