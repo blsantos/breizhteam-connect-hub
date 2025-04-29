@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Calendar, MapPin, Users, ArrowRight } from 'lucide-react';
 import { LampDemo } from '@/components/ui/LampDemo';
+import { MembersShowcase } from '@/components/ui/members-showcase';
 
 const HomePage: React.FC = () => {
   const navigate = useNavigate();
@@ -110,6 +111,9 @@ const HomePage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Members Showcase Section - NEW SECTION */}
+      <MembersShowcase />
 
       {/* Events Section */}
       <section className="py-16 md:py-24 bg-gray-50">
