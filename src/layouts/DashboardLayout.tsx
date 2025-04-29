@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 const DashboardLayout: React.FC = () => {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, signOut } = useAuth();
   const location = useLocation();
   const isMobile = useIsMobile();
 
@@ -50,10 +50,7 @@ const DashboardLayout: React.FC = () => {
             Votre inscription est en cours de validation par notre équipe. Vous recevrez un email dès que votre compte sera approuvé.
           </p>
           <button
-            onClick={() => {
-              const { signOut } = useAuth();
-              signOut();
-            }}
+            onClick={() => signOut()}
             className="w-full bg-breizhteam-orange text-white py-2 px-4 rounded-md hover:bg-opacity-90 transition-all"
           >
             Se déconnecter
