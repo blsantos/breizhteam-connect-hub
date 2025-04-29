@@ -86,6 +86,9 @@ export type Database = {
       }
       profiles: {
         Row: {
+          address: string | null
+          avatar_url: string | null
+          bio: string | null
           business_area: string | null
           company: string | null
           created_at: string | null
@@ -95,8 +98,12 @@ export type Database = {
           role: string | null
           status: string | null
           updated_at: string | null
+          website: string | null
         }
         Insert: {
+          address?: string | null
+          avatar_url?: string | null
+          bio?: string | null
           business_area?: string | null
           company?: string | null
           created_at?: string | null
@@ -106,8 +113,12 @@ export type Database = {
           role?: string | null
           status?: string | null
           updated_at?: string | null
+          website?: string | null
         }
         Update: {
+          address?: string | null
+          avatar_url?: string | null
+          bio?: string | null
           business_area?: string | null
           company?: string | null
           created_at?: string | null
@@ -117,6 +128,7 @@ export type Database = {
           role?: string | null
           status?: string | null
           updated_at?: string | null
+          website?: string | null
         }
         Relationships: []
       }

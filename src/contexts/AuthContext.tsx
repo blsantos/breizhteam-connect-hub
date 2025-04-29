@@ -23,9 +23,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       throw new Error('User must be logged in to update profile');
     }
 
-    const updatedProfile = await updateProfileMethod(user.id, data);
-    setProfile({ ...profile, ...updatedProfile });
-    return updatedProfile;
+    try {
+      const updatedProfile = await updateProfileMethod(user.id, data);
+      setProfile({ ...profile, ...updatedProfile });
+      return updatedProfile;
+    } catch (error) {
+      console.error('Error in updateProfile:', error);
+      throw error;
+    }
   };
 
   const value = {

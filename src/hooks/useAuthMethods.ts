@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { toast } from 'sonner';
 import { Provider } from '@supabase/supabase-js';
@@ -118,16 +117,33 @@ export const useAuthMethods = () => {
   };
 
   const updateProfile = async (userId: string, data: any) => {
-    const { error } = await supabase
-      .from('profiles')
-      .update(data)
-      .eq('id', userId);
+    try {
+      console.log('Updating profile for user:', userId, 'with data:', data);
+      
+      const { error } = await supabase
+        .from('profiles')
+        .update({
+          full_name: data.full_name,
+          company: data.company,
+          business_area: data.business_area,
+          phone: data.phone,
+          address: data.address,
+          bio: data.bio,
+          website: data.website,
+          avatar_url: data.avatar_url
+        })
+        .eq('id', userId);
 
-    if (error) {
+      if (error) {
+        console.error('Profile update error:', error);
+        throw error;
+      }
+
+      return data;
+    } catch (error) {
+      console.error('Unexpected profile update error:', error);
       throw error;
     }
-
-    return data;
   };
 
   const resetPassword = async (email: string) => {
