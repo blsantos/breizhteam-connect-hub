@@ -46,6 +46,22 @@ export const ensureStorageBucket = async (bucketName: string, isPublic: boolean 
     }
     
     console.log(`Bucket ${bucketName} already exists`);
+    
+    // If the bucket exists but needs to be public and isn't, update it
+    if (isPublic && bucket && !bucket.public) {
+      console.log(`Updating bucket ${bucketName} to be public...`);
+      
+      const { error: updateError } = await supabase.storage.updateBucket(bucketName, {
+        public: true
+      });
+      
+      if (updateError) {
+        console.error('Error updating bucket visibility:', updateError);
+      } else {
+        console.log(`Public access set for bucket ${bucketName}`);
+      }
+    }
+    
     return bucket;
   } catch (error) {
     console.error('Error in ensureStorageBucket:', error);
