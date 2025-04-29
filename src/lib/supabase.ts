@@ -14,3 +14,31 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     detectSessionInUrl: true
   }
 });
+
+// Helper functions for role-based access control
+export const isAdmin = (profile: any) => {
+  return profile?.role === 'admin';
+};
+
+export const isHost = (profile: any) => {
+  return profile?.role === 'host';
+};
+
+export const isMember = (profile: any) => {
+  return profile?.role === 'member' || isAdmin(profile) || isHost(profile);
+};
+
+export const hasAccessToRoute = (profile: any, requiredRole: 'admin' | 'host' | 'member') => {
+  if (!profile) return false;
+  
+  switch (requiredRole) {
+    case 'admin':
+      return isAdmin(profile);
+    case 'host':
+      return isHost(profile) || isAdmin(profile);
+    case 'member':
+      return isMember(profile);
+    default:
+      return false;
+  }
+};

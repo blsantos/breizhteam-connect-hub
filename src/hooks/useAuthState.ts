@@ -26,6 +26,32 @@ export const useAuthState = () => {
 
       console.log('Profile data:', data);
       setProfile(data);
+      
+      // If no profile exists yet, create one with default member role
+      if (!data) {
+        const { data: userData } = await supabase.auth.getUser();
+        if (userData?.user) {
+          const { data: newProfile, error: createError } = await supabase
+            .from('profiles')
+            .insert([
+              { 
+                id: userId, 
+                full_name: userData.user.user_metadata?.full_name || 'Nouveau Membre',
+                role: 'member',
+                status: 'pending'
+              }
+            ])
+            .select()
+            .single();
+            
+          if (createError) {
+            console.error('Error creating profile:', createError);
+          } else {
+            console.log('Created new profile:', newProfile);
+            setProfile(newProfile);
+          }
+        }
+      }
     } catch (error) {
       console.error('Unexpected error fetching profile:', error);
     }

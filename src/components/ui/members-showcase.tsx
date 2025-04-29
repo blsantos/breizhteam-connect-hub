@@ -26,7 +26,17 @@ export function MembersShowcase() {
     async function fetchMembers() {
       try {
         setLoading(true);
-        // Fetch members who have testimonials (bio field)
+        
+        // First, get profiles for role information
+        const { data: profilesData, error: profilesError } = await supabase
+          .from('profiles')
+          .select('*');
+          
+        if (profilesError) {
+          throw profilesError;
+        }
+        
+        // Fetch members with testimonials (bio field)
         const { data, error } = await supabase
           .from('members')
           .select('*')
@@ -38,13 +48,38 @@ export function MembersShowcase() {
         }
 
         if (data && data.length > 0) {
+          // Add role information from profiles to members
+          const enhancedData = data.map(member => {
+            const matchingProfile = profilesData?.find(profile => profile.id === member.user_id);
+            return {
+              ...member,
+              role: matchingProfile?.role || 'member'
+            };
+          });
+          
           // Transform members data to testimonial format
-          const memberTestimonials = data.map(member => ({
-            quote: member.bio || "Membre du réseau Breizhteam Connections",
-            name: member.full_name,
-            designation: member.position ? `${member.position}${member.company ? ` chez ${member.company}` : ''}` : (member.company || "Entrepreneur Breton"),
-            src: member.profile_image_url || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=256&q=80",
-          }));
+          const memberTestimonials = enhancedData.map(member => {
+            let designation = member.position ? `${member.position}` : "";
+            
+            if (member.company) {
+              designation += designation ? ` chez ${member.company}` : member.company;
+            }
+            
+            if (member.role) {
+              const roleText = member.role === 'admin' ? '· Administrateur' : 
+                               member.role === 'host' ? '· Hôte Partenaire' : '';
+              if (roleText) {
+                designation += ` ${roleText}`;
+              }
+            }
+            
+            return {
+              quote: member.bio || "Membre du réseau Breizhteam Connections",
+              name: member.full_name,
+              designation: designation || "Entrepreneur Breton",
+              src: member.profile_image_url || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=256&q=80",
+            };
+          });
           
           setTestimonials(memberTestimonials);
         }

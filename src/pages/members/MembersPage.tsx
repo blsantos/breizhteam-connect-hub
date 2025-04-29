@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { X } from 'lucide-react';
+import { X, Shield } from 'lucide-react';
 
 const MembersPage: React.FC = () => {
   const [members, setMembers] = useState<any[]>([]);
@@ -18,10 +18,12 @@ const MembersPage: React.FC = () => {
   const [businessAreaFilter, setBusinessAreaFilter] = useState('all');
   const [sphereFilter, setSphereFilter] = useState('all');
   const [cityFilter, setCityFilter] = useState('all');
+  const [roleFilter, setRoleFilter] = useState('all');
   
   const [businessAreas, setBusinessAreas] = useState<string[]>([]);
   const [professionalSpheres, setProfessionalSpheres] = useState<string[]>([]);
   const [cities, setCities] = useState<string[]>([]);
+  const [roles, setRoles] = useState<string[]>([]);
   
   const { profile } = useAuth();
   const isAdmin = profile?.role === 'admin';
@@ -33,26 +35,54 @@ const MembersPage: React.FC = () => {
   const fetchMembers = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      
+      // First, get profiles for role information
+      const { data: profilesData, error: profilesError } = await supabase
+        .from('profiles')
+        .select('*')
+        .order('full_name', { ascending: true });
+        
+      if (profilesError) {
+        throw profilesError;
+      }
+      
+      // Then get members data
+      const { data: membersData, error: membersError } = await supabase
         .from('members')
         .select('*')
         .order('full_name', { ascending: true });
 
-      if (error) {
-        throw error;
+      if (membersError) {
+        throw membersError;
       }
 
-      if (data) {
-        setMembers(data);
-        
-        // Extract unique business areas, professional spheres, and cities for filters
-        const areas = [...new Set(data.map(member => member.business_area).filter(Boolean))];
-        const spheres = [...new Set(data.map(member => member.professional_sphere).filter(Boolean))];
-        const memberCities = [...new Set(data.map(member => member.city).filter(Boolean))];
+      // Merge profiles and members data
+      let combinedData = membersData || [];
+      
+      // Add role information from profiles to members
+      if (profilesData) {
+        combinedData = combinedData.map(member => {
+          const matchingProfile = profilesData.find(profile => profile.id === member.user_id);
+          return {
+            ...member,
+            role: matchingProfile?.role || 'member'
+          };
+        });
+      }
+      
+      setMembers(combinedData);
+      
+      // Extract unique values for filters
+      if (combinedData) {
+        const areas = [...new Set(combinedData.map(member => member.business_area).filter(Boolean))];
+        const spheres = [...new Set(combinedData.map(member => member.professional_sphere).filter(Boolean))];
+        const memberCities = [...new Set(combinedData.map(member => member.city).filter(Boolean))];
+        const memberRoles = [...new Set(combinedData.map(member => member.role).filter(Boolean))];
         
         setBusinessAreas(areas);
         setProfessionalSpheres(spheres);
         setCities(memberCities);
+        setRoles(memberRoles);
       }
     } catch (error) {
       console.error('Error fetching members:', error);
@@ -73,8 +103,9 @@ const MembersPage: React.FC = () => {
     const matchesBusinessArea = businessAreaFilter === 'all' || member.business_area === businessAreaFilter;
     const matchesSphere = sphereFilter === 'all' || member.professional_sphere === sphereFilter;
     const matchesCity = cityFilter === 'all' || member.city === cityFilter;
+    const matchesRole = roleFilter === 'all' || member.role === roleFilter;
     
-    return matchesSearch && matchesBusinessArea && matchesSphere && matchesCity;
+    return matchesSearch && matchesBusinessArea && matchesSphere && matchesCity && matchesRole;
   });
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -92,12 +123,17 @@ const MembersPage: React.FC = () => {
   const handleCityChange = (value: string) => {
     setCityFilter(value);
   };
+  
+  const handleRoleChange = (value: string) => {
+    setRoleFilter(value);
+  };
 
   const clearFilters = () => {
     setSearchTerm('');
     setBusinessAreaFilter('all');
     setSphereFilter('all');
     setCityFilter('all');
+    setRoleFilter('all');
   };
 
   const handleImportComplete = () => {
@@ -108,6 +144,7 @@ const MembersPage: React.FC = () => {
     businessAreaFilter !== 'all',
     sphereFilter !== 'all',
     cityFilter !== 'all',
+    roleFilter !== 'all',
     searchTerm !== '',
   ].filter(Boolean).length;
 
@@ -140,7 +177,7 @@ const MembersPage: React.FC = () => {
                   />
                 </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <Select value={businessAreaFilter} onValueChange={handleBusinessAreaChange}>
                     <SelectTrigger>
                       <SelectValue placeholder="Domaine d'activité" />
@@ -182,6 +219,18 @@ const MembersPage: React.FC = () => {
                       ))}
                     </SelectContent>
                   </Select>
+                  
+                  <Select value={roleFilter} onValueChange={handleRoleChange}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Rôle" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tous les rôles</SelectItem>
+                      <SelectItem value="admin">Administrateur</SelectItem>
+                      <SelectItem value="member">Membre</SelectItem>
+                      <SelectItem value="host">Hôte</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
 
@@ -213,6 +262,15 @@ const MembersPage: React.FC = () => {
                         <X 
                           className="h-3 w-3 cursor-pointer" 
                           onClick={() => setCityFilter('all')}
+                        />
+                      </Badge>
+                    )}
+                    {roleFilter !== 'all' && (
+                      <Badge variant="secondary" className="flex items-center gap-1">
+                        {roleFilter === 'admin' ? 'Administrateur' : roleFilter === 'host' ? 'Hôte' : 'Membre'}
+                        <X 
+                          className="h-3 w-3 cursor-pointer" 
+                          onClick={() => setRoleFilter('all')}
                         />
                       </Badge>
                     )}
