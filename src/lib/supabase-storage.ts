@@ -27,22 +27,18 @@ export const ensureStorageBucket = async (bucketName: string, isPublic: boolean 
       
       // Add a public policy if the bucket should be public
       if (isPublic) {
-        console.log(`Setting public policy for bucket ${bucketName}...`);
-        // Define storage policies to allow public read access to the bucket
-        const { error: policyError } = await supabase.storage.from(bucketName).createPolicy('public-read', {
-          name: 'public-read',
-          definition: {
-            role: '*',
-            statement: 'SELECT',
-            effect: 'ALLOW',
-            resources: [`${bucketName}/*`]
-          }
+        console.log(`Setting public access for bucket ${bucketName}...`);
+        
+        // When creating a public bucket, Supabase should automatically set appropriate policies
+        // We don't need to manually create the policy as it's not supported in the current version
+        const { error: updateError } = await supabase.storage.updateBucket(bucketName, {
+          public: true
         });
         
-        if (policyError) {
-          console.error('Error setting bucket policy:', policyError);
+        if (updateError) {
+          console.error('Error updating bucket visibility:', updateError);
         } else {
-          console.log(`Public policy set for bucket ${bucketName}`);
+          console.log(`Public access set for bucket ${bucketName}`);
         }
       }
       
