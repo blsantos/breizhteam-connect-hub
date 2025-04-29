@@ -85,6 +85,7 @@ const ProfilePage: React.FC = () => {
       bio: profile?.bio || '',
       website: profile?.website || '',
       address: profile?.address || '',
+      avatar_url: profile?.avatar_url || '', // Added the missing avatar_url property
     });
     setIsEditing(false);
   };
