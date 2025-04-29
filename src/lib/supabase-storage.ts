@@ -97,7 +97,10 @@ export const uploadAvatar = async (userId: string, file: File) => {
     // Upload the file
     const { data, error } = await supabase.storage
       .from('profiles')
-      .upload(filePath, file);
+      .upload(filePath, file, {
+        cacheControl: '3600',
+        upsert: false
+      });
       
     if (error) {
       console.error('Avatar upload error:', error);
