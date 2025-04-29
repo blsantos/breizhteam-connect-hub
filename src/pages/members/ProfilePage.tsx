@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,13 +12,18 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Camera, Mail, Phone, Globe, Building, MapPin, Briefcase, Save, X, Check } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { toast } from 'sonner';
+import { supabase } from '@/lib/supabase';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 const ProfilePage: React.FC = () => {
   const { user, profile, updateProfile } = useAuth();
   const { toast: uiToast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [showAvatarDialog, setShowAvatarDialog] = useState(false);
   const [formData, setFormData] = useState({
     full_name: profile?.full_name || '',
     company: profile?.company || '',
@@ -27,6 +32,7 @@ const ProfilePage: React.FC = () => {
     bio: profile?.bio || '',
     website: profile?.website || '',
     address: profile?.address || '',
+    avatar_url: profile?.avatar_url || '',
   });
   
   const getInitials = () => {
@@ -103,6 +109,80 @@ const ProfilePage: React.FC = () => {
     }
   };
 
+  const handleAvatarClick = () => {
+    if (!isEditing) return;
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    
+    const file = files[0];
+    const fileSize = file.size / 1024 / 1024; // size in MB
+    
+    if (fileSize > 5) {
+      toast.error('Le fichier est trop volumineux', {
+        description: 'La taille maximum autorisée est de 5 MB'
+      });
+      return;
+    }
+    
+    if (!file.type.startsWith('image/')) {
+      toast.error('Format de fichier non supporté', {
+        description: 'Veuillez sélectionner une image (JPG, PNG, etc)'
+      });
+      return;
+    }
+    
+    try {
+      setIsUploading(true);
+      
+      // Create a unique file name
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${user?.id}-${Date.now()}.${fileExt}`;
+      const filePath = `avatars/${fileName}`;
+      
+      // Upload the file to Supabase Storage
+      const { error: uploadError } = await supabase.storage
+        .from('profiles')
+        .upload(filePath, file);
+      
+      if (uploadError) {
+        throw uploadError;
+      }
+      
+      // Get the public URL
+      const { data: publicURL } = supabase.storage
+        .from('profiles')
+        .getPublicUrl(filePath);
+      
+      if (publicURL) {
+        // Update the avatar_url in form data
+        setFormData({
+          ...formData,
+          avatar_url: publicURL.publicUrl,
+        });
+        
+        // Update the profile with new avatar URL
+        await updateProfile({
+          ...formData,
+          avatar_url: publicURL.publicUrl,
+        });
+        
+        toast.success('Photo de profil mise à jour');
+      }
+    } catch (error: any) {
+      console.error('Error uploading avatar:', error);
+      toast.error('Erreur lors de l\'upload', {
+        description: error.message || 'Veuillez réessayer plus tard'
+      });
+    } finally {
+      setIsUploading(false);
+      setShowAvatarDialog(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <Card>
@@ -110,7 +190,7 @@ const ProfilePage: React.FC = () => {
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div className="flex items-center">
               <Avatar className="h-16 w-16 mr-4">
-                <AvatarImage src={profile?.avatar_url} />
+                <AvatarImage src={formData.avatar_url} />
                 <AvatarFallback className="text-lg">{getInitials()}</AvatarFallback>
               </Avatar>
               <div>
@@ -241,13 +321,29 @@ const ProfilePage: React.FC = () => {
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <div className="flex flex-col items-center justify-center mb-4">
-                    <Avatar className="h-24 w-24 mb-4">
-                      <AvatarImage src={profile?.avatar_url} />
+                    <Avatar 
+                      className="h-24 w-24 mb-4 cursor-pointer" 
+                      onClick={handleAvatarClick}
+                    >
+                      <AvatarImage src={formData.avatar_url} />
                       <AvatarFallback className="text-2xl">{getInitials()}</AvatarFallback>
                     </Avatar>
-                    <Button variant="outline" size="sm">
+                    <input 
+                      type="file"
+                      ref={fileInputRef}
+                      onChange={handleFileChange}
+                      accept="image/*"
+                      className="hidden"
+                    />
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={isUploading}
+                    >
                       <Camera className="h-4 w-4 mr-2" />
-                      Changer la photo
+                      {isUploading ? 'Chargement...' : 'Changer la photo'}
                     </Button>
                   </div>
                   
@@ -431,6 +527,43 @@ const ProfilePage: React.FC = () => {
           </Card>
         </TabsContent>
       </Tabs>
+      
+      <Dialog open={showAvatarDialog} onOpenChange={setShowAvatarDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Changer votre photo de profil</DialogTitle>
+            <DialogDescription>
+              Sélectionnez une nouvelle image pour votre profil. 
+              Format recommandé: carré, max 5 MB.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="flex flex-col items-center justify-center space-y-4">
+            <Avatar className="h-32 w-32">
+              <AvatarImage src={formData.avatar_url} />
+              <AvatarFallback className="text-3xl">{getInitials()}</AvatarFallback>
+            </Avatar>
+            
+            <div className="flex flex-col gap-2 w-full">
+              <input
+                type="file"
+                onChange={handleFileChange}
+                accept="image/*"
+                className="hidden"
+                id="avatar-upload"
+              />
+              <Button 
+                onClick={() => document.getElementById('avatar-upload')?.click()}
+                className="w-full"
+                disabled={isUploading}
+              >
+                <Camera className="h-4 w-4 mr-2" />
+                Sélectionner une image
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
