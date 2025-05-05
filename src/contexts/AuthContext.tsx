@@ -7,7 +7,7 @@ import type { AuthContextType } from '@/types/auth';
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, session, profile, loading, setProfile } = useAuthState();
+  const { user, session, profile, loading, authError, setProfile, refreshSession } = useAuthState();
   const { 
     signIn, 
     signInWithOAuth, 
@@ -38,13 +38,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     session,
     profile,
     loading,
+    authError,
     signIn,
     signUp,
     signOut,
     updateProfile,
     signInWithOAuth,
     resetPassword,
-    updatePassword
+    updatePassword,
+    refreshSession
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

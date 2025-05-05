@@ -63,6 +63,48 @@ export const ensureStorageBucket = async (bucketName: string, isPublic: boolean 
   }
 };
 
+// Vérifie l'authentification de l'utilisateur avant les opérations de stockage
+export const checkAuthBeforeStorage = async () => {
+  try {
+    // Vérifie si l'utilisateur est connecté
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    
+    if (sessionError) {
+      console.error('Session error:', sessionError);
+      throw new Error('Problème d\'authentification. Veuillez vous reconnecter.');
+    }
+    
+    if (!sessionData.session) {
+      console.error('No active session found');
+      throw new Error('Session expirée. Veuillez vous reconnecter.');
+    }
+    
+    // Vérifie si le token est valide
+    const expiresAt = sessionData.session.expires_at;
+    const now = Math.floor(Date.now() / 1000);
+    
+    if (expiresAt && expiresAt < now) {
+      console.log('Token expired, attempting to refresh...');
+      
+      // Tentative de rafraîchissement du token
+      const { data: refreshData, error: refreshError } = await supabase.auth.refreshSession();
+      
+      if (refreshError || !refreshData.session) {
+        console.error('Error refreshing token:', refreshError);
+        throw new Error('Impossible de rafraîchir votre session. Veuillez vous reconnecter.');
+      }
+      
+      console.log('Token refreshed successfully');
+      return refreshData.session.user;
+    }
+    
+    return sessionData.session.user;
+  } catch (error) {
+    console.error('Auth check error:', error);
+    throw error;
+  }
+};
+
 // Initialize storage with required buckets
 export const initStorage = async () => {
   try {
@@ -82,6 +124,9 @@ export const uploadAvatar = async (userId: string, file: File) => {
   try {
     console.log('Uploading avatar for user:', userId);
     
+    // Vérifier l'authentification avant l'upload
+    await checkAuthBeforeStorage();
+    
     // Ensure profiles bucket exists
     await ensureStorageBucket('profiles', true);
     
@@ -100,10 +145,16 @@ export const uploadAvatar = async (userId: string, file: File) => {
       
     if (error) {
       console.error('Avatar upload error:', error);
-      // Provide more detailed error logging
+      
+      // Provide more detailed error messages
       if (error.message.includes('row-level security policy')) {
-        console.error('This appears to be an RLS policy error. The current user may not have permission to upload to this bucket.');
+        throw new Error('Problème d\'autorisation avec le stockage. Veuillez vous reconnecter.');
+      } else if (error.message.includes('JWT')) {
+        throw new Error('Session expirée. Veuillez vous reconnecter.');
+      } else if (error.message.includes('storage')) {
+        throw new Error('Erreur de stockage. Veuillez vérifier votre connexion et réessayer.');
       }
+      
       throw error;
     }
     

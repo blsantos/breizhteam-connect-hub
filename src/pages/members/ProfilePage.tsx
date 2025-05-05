@@ -111,8 +111,10 @@ const ProfilePage: React.FC = () => {
 
   const handleAvatarClick = () => {
     if (!isEditing) return;
-    fileInputRef.current?.click();
+    setShowAvatarDialog(true); // Ouvrir le dialogue plutôt qu'activer directement l'input
   };
+
+  const [error, setError] = useState<string | null>(null);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -137,6 +139,12 @@ const ProfilePage: React.FC = () => {
     
     try {
       setIsUploading(true);
+      setError(null); // Réinitialiser toute erreur précédente
+      
+      // Vérifier la session avant l'upload
+      if (!user) {
+        throw new Error('Vous devez être connecté pour télécharger une image.');
+      }
       
       // Import the uploadAvatar function
       const { uploadAvatar } = await import('@/lib/supabase-storage');
@@ -159,15 +167,17 @@ const ProfilePage: React.FC = () => {
       toast.success('Photo de profil mise à jour');
     } catch (error: any) {
       console.error('Error uploading avatar:', error);
-      // Améliorer le message d'erreur pour mieux informer l'utilisateur
+      
+      // Message d'erreur plus précis
       let errorMessage = 'Veuillez réessayer plus tard';
       
-      if (error.message && error.message.includes('row-level security policy')) {
-        errorMessage = 'Problème d\'autorisation avec le stockage. Veuillez vous reconnecter.';
+      if (error.message) {
+        errorMessage = error.message;
       } else if (error.statusCode === 413) {
         errorMessage = 'Le fichier est trop volumineux.';
       }
       
+      setError(errorMessage);
       toast.error('Erreur lors de l\'upload', {
         description: errorMessage
       });

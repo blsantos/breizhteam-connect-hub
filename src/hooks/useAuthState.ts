@@ -8,6 +8,29 @@ export const useAuthState = () => {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const refreshSession = async () => {
+    try {
+      console.log('Attempting to refresh session...');
+      const { data, error } = await supabase.auth.refreshSession();
+      
+      if (error) {
+        console.error('Session refresh error:', error);
+        setAuthError('Erreur de rafraîchissement de session');
+        return null;
+      }
+      
+      console.log('Session refreshed successfully:', data.session?.user?.email);
+      setSession(data.session);
+      setUser(data.session?.user || null);
+      return data.session;
+    } catch (error) {
+      console.error('Unexpected error refreshing session:', error);
+      setAuthError('Erreur inattendue lors du rafraîchissement de session');
+      return null;
+    }
+  };
 
   const fetchProfile = async (userId: string) => {
     try {
@@ -93,6 +116,7 @@ export const useAuthState = () => {
         }
       } catch (error) {
         console.error('Error initializing auth:', error);
+        setAuthError('Erreur lors de l\'initialisation de l\'authentification');
       } finally {
         setLoading(false);
       }
@@ -105,5 +129,5 @@ export const useAuthState = () => {
     };
   }, []);
 
-  return { user, session, profile, loading, setProfile };
+  return { user, session, profile, loading, authError, setProfile, refreshSession };
 };
