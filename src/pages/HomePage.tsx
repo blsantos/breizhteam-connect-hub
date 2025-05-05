@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -8,6 +8,10 @@ import { MembersShowcase } from '@/components/ui/members-showcase';
 
 const HomePage: React.FC = () => {
   const navigate = useNavigate();
+  
+  useEffect(() => {
+    console.log("HomePage component mounted");
+  }, []);
   
   // Example data - This would come from Supabase in the real app
   const upcomingEvents = [
@@ -60,6 +64,8 @@ const HomePage: React.FC = () => {
       imageUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=256&q=80"
     }
   ];
+  
+  console.log("Rendering HomePage component");
 
   return (
     <div>
@@ -112,7 +118,7 @@ const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Members Showcase Section - NEW SECTION */}
+      {/* Members Showcase Section */}
       <MembersShowcase />
 
       {/* Events Section */}

@@ -5,6 +5,8 @@ import { motion } from "framer-motion";
 import { LampContainer } from "@/components/ui/lamp";
 
 export function LampDemo() {
+  console.log("Rendering LampDemo component");
+  
   return (
     <div className="relative w-full">
       {/* Background video */}

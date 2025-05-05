@@ -29,6 +29,8 @@ const App = () => {
     })();
   }, []);
   
+  console.log("Rendering App component with AppRoutes");
+  
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
@@ -37,7 +39,9 @@ const App = () => {
           <Sonner />
           <SidebarProvider>
             <BrowserRouter>
-              <AppRoutes />
+              <div className="flex flex-col min-h-screen w-full">
+                <AppRoutes />
+              </div>
             </BrowserRouter>
           </SidebarProvider>
         </TooltipProvider>
