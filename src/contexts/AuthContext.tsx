@@ -27,6 +27,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           console.log('User is logged in, initializing storage...');
           await initStorage();
           console.log('Storage initialization complete');
+          console.log('Note: For proper file uploads, please ensure proper RLS policies are set up in the Supabase dashboard');
         }
       } catch (error) {
         console.error('Failed to initialize storage:', error);
