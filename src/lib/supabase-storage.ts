@@ -6,13 +6,21 @@ export const ensureStorageBucket = async (bucketName: string, isPublic: boolean 
   try {
     console.log(`Checking if bucket ${bucketName} exists...`);
     
-    // Try to get bucket details to see if it exists
-    const { data: bucket, error } = await supabase.storage.getBucket(bucketName);
+    // First, check if the bucket exists by listing all buckets
+    const { data: bucketsList, error: listError } = await supabase.storage.listBuckets();
     
-    // If bucket doesn't exist, create it
-    if (error && error.message.includes('The resource was not found')) {
+    if (listError) {
+      console.error('Error listing buckets:', listError);
+      throw listError;
+    }
+    
+    // Check if our bucket exists in the list
+    const bucketExists = bucketsList.some(bucket => bucket.name === bucketName);
+    
+    if (!bucketExists) {
       console.log(`Bucket ${bucketName} not found, creating it...`);
       
+      // Create the bucket if it doesn't exist
       const { data, error: createError } = await supabase.storage.createBucket(bucketName, {
         public: isPublic,
         fileSizeLimit: 5242880, // 5MB in bytes
@@ -24,45 +32,31 @@ export const ensureStorageBucket = async (bucketName: string, isPublic: boolean 
       }
       
       console.log(`Bucket ${bucketName} created successfully`, data);
+      return data;
+    } else {
+      console.log(`Bucket ${bucketName} already exists`);
       
-      // Add a public policy if the bucket should be public
+      // If the bucket exists but needs to be public and isn't, update it
       if (isPublic) {
-        console.log(`Setting public access for bucket ${bucketName}...`);
+        const { data: bucket } = await supabase.storage.getBucket(bucketName);
         
-        // When creating a public bucket, Supabase should automatically set appropriate policies
-        // We don't need to manually create the policy as it's not supported in the current version
-        const { error: updateError } = await supabase.storage.updateBucket(bucketName, {
-          public: true
-        });
-        
-        if (updateError) {
-          console.error('Error updating bucket visibility:', updateError);
-        } else {
-          console.log(`Public access set for bucket ${bucketName}`);
+        if (bucket && !bucket.public) {
+          console.log(`Updating bucket ${bucketName} to be public...`);
+          
+          const { error: updateError } = await supabase.storage.updateBucket(bucketName, {
+            public: true
+          });
+          
+          if (updateError) {
+            console.error('Error updating bucket visibility:', updateError);
+          } else {
+            console.log(`Public access set for bucket ${bucketName}`);
+          }
         }
       }
       
-      return data;
+      return bucketsList.find(bucket => bucket.name === bucketName);
     }
-    
-    console.log(`Bucket ${bucketName} already exists`);
-    
-    // If the bucket exists but needs to be public and isn't, update it
-    if (isPublic && bucket && !bucket.public) {
-      console.log(`Updating bucket ${bucketName} to be public...`);
-      
-      const { error: updateError } = await supabase.storage.updateBucket(bucketName, {
-        public: true
-      });
-      
-      if (updateError) {
-        console.error('Error updating bucket visibility:', updateError);
-      } else {
-        console.log(`Public access set for bucket ${bucketName}`);
-      }
-    }
-    
-    return bucket;
   } catch (error) {
     console.error('Error in ensureStorageBucket:', error);
     throw error;
@@ -99,7 +93,7 @@ export const uploadAvatar = async (userId: string, file: File) => {
       .from('profiles')
       .upload(filePath, file, {
         cacheControl: '3600',
-        upsert: false
+        upsert: true
       });
       
     if (error) {
