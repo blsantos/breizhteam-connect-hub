@@ -111,14 +111,17 @@ const ProfilePage: React.FC = () => {
 
   const handleAvatarClick = () => {
     if (!isEditing) return;
-    setShowAvatarDialog(true); // Ouvrir le dialogue plutôt qu'activer directement l'input
+    setShowAvatarDialog(true);
   };
 
   const [error, setError] = useState<string | null>(null);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (!files || files.length === 0 || !user?.id) return;
+    if (!files || files.length === 0 || !user?.id) {
+      console.log("No files selected or user not authenticated");
+      return;
+    }
     
     const file = files[0];
     const fileSize = file.size / 1024 / 1024; // size in MB
@@ -139,7 +142,7 @@ const ProfilePage: React.FC = () => {
     
     try {
       setIsUploading(true);
-      setError(null); // Réinitialiser toute erreur précédente
+      setError(null);
       
       // Vérifier la session avant l'upload
       if (!user) {
@@ -149,8 +152,12 @@ const ProfilePage: React.FC = () => {
       // Import the uploadAvatar function
       const { uploadAvatar } = await import('@/lib/supabase-storage');
       
+      console.log("Starting avatar upload for user:", user.id);
+      
       // Upload the avatar and get the public URL
       const publicUrl = await uploadAvatar(user.id, file);
+      
+      console.log("Upload successful, public URL:", publicUrl);
       
       // Update the avatar_url in form data
       setFormData({
@@ -165,6 +172,7 @@ const ProfilePage: React.FC = () => {
       });
       
       toast.success('Photo de profil mise à jour');
+      setShowAvatarDialog(false);
     } catch (error: any) {
       console.error('Error uploading avatar:', error);
       
@@ -173,17 +181,19 @@ const ProfilePage: React.FC = () => {
       
       if (error.message) {
         errorMessage = error.message;
+        toast.error('Erreur lors de l\'upload', {
+          description: errorMessage
+        });
       } else if (error.statusCode === 413) {
         errorMessage = 'Le fichier est trop volumineux.';
+        toast.error('Erreur lors de l\'upload', {
+          description: errorMessage
+        });
       }
       
       setError(errorMessage);
-      toast.error('Erreur lors de l\'upload', {
-        description: errorMessage
-      });
     } finally {
       setIsUploading(false);
-      setShowAvatarDialog(false);
     }
   };
 

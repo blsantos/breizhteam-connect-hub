@@ -1,8 +1,9 @@
 
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useEffect } from 'react';
 import { useAuthState } from '@/hooks/useAuthState';
 import { useAuthMethods } from '@/hooks/useAuthMethods';
 import type { AuthContextType } from '@/types/auth';
+import { initStorage } from '@/lib/supabase-storage';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -17,6 +18,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     resetPassword,
     updatePassword
   } = useAuthMethods();
+
+  // Initialize storage when the auth provider loads
+  useEffect(() => {
+    const setupStorage = async () => {
+      try {
+        if (user) {
+          await initStorage();
+        }
+      } catch (error) {
+        console.error('Failed to initialize storage:', error);
+      }
+    };
+    
+    setupStorage();
+  }, [user]);
 
   const updateProfile = async (data: any) => {
     if (!user) {
