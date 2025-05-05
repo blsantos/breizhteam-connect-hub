@@ -88,6 +88,8 @@ export const uploadAvatar = async (userId: string, file: File) => {
     const fileExt = file.name.split('.').pop();
     const filePath = `avatars/${userId}-${Date.now()}.${fileExt}`;
     
+    console.log('Uploading to path:', filePath);
+    
     // Upload the file
     const { data, error } = await supabase.storage
       .from('profiles')
@@ -98,6 +100,10 @@ export const uploadAvatar = async (userId: string, file: File) => {
       
     if (error) {
       console.error('Avatar upload error:', error);
+      // Provide more detailed error logging
+      if (error.message.includes('row-level security policy')) {
+        console.error('This appears to be an RLS policy error. The current user may not have permission to upload to this bucket.');
+      }
       throw error;
     }
     

@@ -159,8 +159,17 @@ const ProfilePage: React.FC = () => {
       toast.success('Photo de profil mise à jour');
     } catch (error: any) {
       console.error('Error uploading avatar:', error);
+      // Améliorer le message d'erreur pour mieux informer l'utilisateur
+      let errorMessage = 'Veuillez réessayer plus tard';
+      
+      if (error.message && error.message.includes('row-level security policy')) {
+        errorMessage = 'Problème d\'autorisation avec le stockage. Veuillez vous reconnecter.';
+      } else if (error.statusCode === 413) {
+        errorMessage = 'Le fichier est trop volumineux.';
+      }
+      
       toast.error('Erreur lors de l\'upload', {
-        description: error.message || 'Veuillez réessayer plus tard'
+        description: errorMessage
       });
     } finally {
       setIsUploading(false);
