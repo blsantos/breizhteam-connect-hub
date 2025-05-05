@@ -24,7 +24,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const setupStorage = async () => {
       try {
         if (user) {
+          console.log('User is logged in, initializing storage...');
           await initStorage();
+          console.log('Storage initialization complete');
         }
       } catch (error) {
         console.error('Failed to initialize storage:', error);

@@ -144,15 +144,15 @@ const ProfilePage: React.FC = () => {
       setIsUploading(true);
       setError(null);
       
-      // Vérifier la session avant l'upload
+      // Check session before upload
       if (!user) {
         throw new Error('Vous devez être connecté pour télécharger une image.');
       }
       
+      console.log("Starting avatar upload for user:", user.id);
+      
       // Import the uploadAvatar function
       const { uploadAvatar } = await import('@/lib/supabase-storage');
-      
-      console.log("Starting avatar upload for user:", user.id);
       
       // Upload the avatar and get the public URL
       const publicUrl = await uploadAvatar(user.id, file);
@@ -176,20 +176,12 @@ const ProfilePage: React.FC = () => {
     } catch (error: any) {
       console.error('Error uploading avatar:', error);
       
-      // Message d'erreur plus précis
-      let errorMessage = 'Veuillez réessayer plus tard';
+      // Display proper error message
+      let errorMessage = error.message || 'Veuillez réessayer plus tard';
       
-      if (error.message) {
-        errorMessage = error.message;
-        toast.error('Erreur lors de l\'upload', {
-          description: errorMessage
-        });
-      } else if (error.statusCode === 413) {
-        errorMessage = 'Le fichier est trop volumineux.';
-        toast.error('Erreur lors de l\'upload', {
-          description: errorMessage
-        });
-      }
+      toast.error('Erreur lors de l\'upload', {
+        description: errorMessage
+      });
       
       setError(errorMessage);
     } finally {

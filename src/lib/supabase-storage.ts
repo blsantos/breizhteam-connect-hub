@@ -33,9 +33,11 @@ export const ensureStorageBucket = async (bucketName: string, isPublic: boolean 
       
       console.log(`Bucket ${bucketName} created successfully`, data);
       
-      // Explicitly add policies for the bucket
+      // If bucket is public, explicitly add policies
       if (isPublic) {
-        await addBucketPolicies(bucketName);
+        await addPublicBucketPolicies(bucketName);
+      } else {
+        await addPrivateBucketPolicies(bucketName);
       }
       
       return data;
@@ -57,11 +59,11 @@ export const ensureStorageBucket = async (bucketName: string, isPublic: boolean 
             console.error('Error updating bucket visibility:', updateError);
           } else {
             console.log(`Public access set for bucket ${bucketName}`);
+            
+            // Ensure public policies exist even for an existing bucket
+            await addPublicBucketPolicies(bucketName);
           }
         }
-        
-        // Ensure policies exist for existing bucket
-        await addBucketPolicies(bucketName);
       }
       
       return bucketsList.find(bucket => bucket.name === bucketName);
@@ -72,72 +74,144 @@ export const ensureStorageBucket = async (bucketName: string, isPublic: boolean 
   }
 };
 
-// Add policies for avatars bucket to allow users to read and write their own avatars
-const addBucketPolicies = async (bucketName: string) => {
+// Add public policies for a storage bucket (avatars, public files, etc.)
+const addPublicBucketPolicies = async (bucketName: string) => {
   try {
-    console.log(`Setting up storage policies for bucket: ${bucketName}`);
+    console.log(`Setting up public storage policies for bucket: ${bucketName}`);
     
-    // This code uses the SQL API to create policies directly
-    // First create a policy that allows authenticated users to upload and update their avatars
-    const { error: uploadPolicyError } = await supabase.rpc('create_storage_policy', {
-      bucket_name: bucketName,
-      policy_name: `${bucketName}_upload_policy`,
-      definition: "((bucket_id = '${bucketName}'::text) AND (auth.uid() = owner))",
-      operation: 'INSERT'
-    });
+    // Policy for INSERT - allows authenticated users to upload 
+    const { error: insertPolicyError } = await supabase.storage
+      .from(bucketName)
+      .createPolicy('authenticated users can upload', {
+        name: `${bucketName}_insert_policy`,
+        definition: "((bucket_id = '${bucketName}'::text))",
+        action: 'INSERT',
+        role: 'authenticated'
+      });
     
-    if (uploadPolicyError) {
-      console.log('Policy might already exist or error:', uploadPolicyError);
-      // Continue even if there's an error, as the policy might already exist
-    }
-
-    // Policy for update
-    const { error: updatePolicyError } = await supabase.rpc('create_storage_policy', {
-      bucket_name: bucketName,
-      policy_name: `${bucketName}_update_policy`,
-      definition: "((bucket_id = '${bucketName}'::text) AND (auth.uid() = owner))",
-      operation: 'UPDATE'
-    });
-    
-    if (updatePolicyError) {
-      console.log('Update policy might already exist or error:', updatePolicyError);
+    if (insertPolicyError) {
+      console.log('INSERT policy error:', insertPolicyError);
     }
     
-    // Policy for select/view - allows anyone to view the files in this bucket
-    const { error: selectPolicyError } = await supabase.rpc('create_storage_policy', {
-      bucket_name: bucketName,
-      policy_name: `${bucketName}_select_policy`,
-      definition: "((bucket_id = '${bucketName}'::text))",
-      operation: 'SELECT'
-    });
+    // Policy for SELECT - allows anyone to view files
+    const { error: selectPolicyError } = await supabase.storage
+      .from(bucketName)
+      .createPolicy('public read access', {
+        name: `${bucketName}_select_policy`,
+        definition: "((bucket_id = '${bucketName}'::text))",
+        action: 'SELECT',
+        role: 'anon'
+      });
     
     if (selectPolicyError) {
-      console.log('Select policy might already exist or error:', selectPolicyError);
+      console.log('SELECT policy error:', selectPolicyError);
     }
     
-    // Policy for delete - allows users to delete their own files
-    const { error: deletePolicyError } = await supabase.rpc('create_storage_policy', {
-      bucket_name: bucketName,
-      policy_name: `${bucketName}_delete_policy`,
-      definition: "((bucket_id = '${bucketName}'::text) AND (auth.uid() = owner))",
-      operation: 'DELETE'
-    });
+    // Policy for UPDATE - allows authenticated users to update their files
+    const { error: updatePolicyError } = await supabase.storage
+      .from(bucketName)
+      .createPolicy('authenticated users can update', {
+        name: `${bucketName}_update_policy`,
+        definition: "((bucket_id = '${bucketName}'::text))",
+        action: 'UPDATE',
+        role: 'authenticated'
+      });
+    
+    if (updatePolicyError) {
+      console.log('UPDATE policy error:', updatePolicyError);
+    }
+    
+    // Policy for DELETE - allows authenticated users to delete their files
+    const { error: deletePolicyError } = await supabase.storage
+      .from(bucketName)
+      .createPolicy('authenticated users can delete', {
+        name: `${bucketName}_delete_policy`,
+        definition: "((bucket_id = '${bucketName}'::text))",
+        action: 'DELETE',
+        role: 'authenticated'
+      });
     
     if (deletePolicyError) {
-      console.log('Delete policy might already exist or error:', deletePolicyError);
+      console.log('DELETE policy error:', deletePolicyError);
     }
     
-    console.log('Storage policies setup completed');
+    console.log('Public storage policies setup completed');
   } catch (error) {
-    console.error('Error adding bucket policies:', error);
-    // Don't throw here as we want to continue even if policies fail
+    console.error('Error adding public bucket policies:', error);
   }
 };
 
-// Vérifie l'authentification de l'utilisateur avant les opérations de stockage
+// Add private policies for a storage bucket (private files)
+const addPrivateBucketPolicies = async (bucketName: string) => {
+  try {
+    console.log(`Setting up private storage policies for bucket: ${bucketName}`);
+    
+    // Policy for INSERT - only allow users to upload their own files
+    const { error: insertPolicyError } = await supabase.storage
+      .from(bucketName)
+      .createPolicy('users can upload their own files', {
+        name: `${bucketName}_insert_policy`,
+        definition: "((bucket_id = '${bucketName}'::text) AND (auth.uid() = owner))",
+        action: 'INSERT',
+        role: 'authenticated'
+      });
+    
+    if (insertPolicyError) {
+      console.log('INSERT policy error:', insertPolicyError);
+    }
+    
+    // Policy for SELECT - only allow users to view their own files
+    const { error: selectPolicyError } = await supabase.storage
+      .from(bucketName)
+      .createPolicy('users can view their own files', {
+        name: `${bucketName}_select_policy`,
+        definition: "((bucket_id = '${bucketName}'::text) AND (auth.uid() = owner))",
+        action: 'SELECT',
+        role: 'authenticated'
+      });
+    
+    if (selectPolicyError) {
+      console.log('SELECT policy error:', selectPolicyError);
+    }
+    
+    // Policy for UPDATE - only allow users to update their own files
+    const { error: updatePolicyError } = await supabase.storage
+      .from(bucketName)
+      .createPolicy('users can update their own files', {
+        name: `${bucketName}_update_policy`,
+        definition: "((bucket_id = '${bucketName}'::text) AND (auth.uid() = owner))",
+        action: 'UPDATE',
+        role: 'authenticated'
+      });
+    
+    if (updatePolicyError) {
+      console.log('UPDATE policy error:', updatePolicyError);
+    }
+    
+    // Policy for DELETE - only allow users to delete their own files
+    const { error: deletePolicyError } = await supabase.storage
+      .from(bucketName)
+      .createPolicy('users can delete their own files', {
+        name: `${bucketName}_delete_policy`,
+        definition: "((bucket_id = '${bucketName}'::text) AND (auth.uid() = owner))",
+        action: 'DELETE',
+        role: 'authenticated'
+      });
+    
+    if (deletePolicyError) {
+      console.log('DELETE policy error:', deletePolicyError);
+    }
+    
+    console.log('Private storage policies setup completed');
+  } catch (error) {
+    console.error('Error adding private bucket policies:', error);
+  }
+};
+
+// Check authentication before storage operations
 export const checkAuthBeforeStorage = async () => {
   try {
-    // Vérifie si l'utilisateur est connecté
+    // Check if user is logged in
     const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
     
     if (sessionError) {
@@ -150,14 +224,14 @@ export const checkAuthBeforeStorage = async () => {
       throw new Error('Session expirée. Veuillez vous reconnecter.');
     }
     
-    // Vérifie si le token est valide
+    // Check if token is valid
     const expiresAt = sessionData.session.expires_at;
     const now = Math.floor(Date.now() / 1000);
     
     if (expiresAt && expiresAt < now) {
       console.log('Token expired, attempting to refresh...');
       
-      // Tentative de rafraîchissement du token
+      // Try to refresh token
       const { data: refreshData, error: refreshError } = await supabase.auth.refreshSession();
       
       if (refreshError || !refreshData.session) {
@@ -181,7 +255,7 @@ export const initStorage = async () => {
   try {
     console.log('Initializing storage buckets...');
     
-    // Create profiles bucket as public
+    // Create profiles bucket as public - this is important because we want anyone to see avatars
     await ensureStorageBucket('profiles', true);
     
     console.log('Storage initialization complete');
@@ -195,8 +269,17 @@ export const uploadAvatar = async (userId: string, file: File) => {
   try {
     console.log('Uploading avatar for user:', userId);
     
-    // Vérifier l'authentification avant l'upload
-    await checkAuthBeforeStorage();
+    // Check authentication before upload
+    const user = await checkAuthBeforeStorage();
+    
+    if (!user) {
+      throw new Error('User not authenticated');
+    }
+    
+    // Extra validation check to ensure user is uploading their own avatar
+    if (user.id !== userId) {
+      throw new Error('Not authorized to upload for this user');
+    }
     
     // Ensure profiles bucket exists with proper policies
     await ensureStorageBucket('profiles', true);
@@ -215,9 +298,8 @@ export const uploadAvatar = async (userId: string, file: File) => {
       });
       
     if (error) {
-      console.error('Avatar upload error:', error);
+      console.error('Avatar upload error details:', error);
       
-      // Provide more detailed error messages
       if (error.message.includes('row-level security policy') || error.message.includes('violates row-level')) {
         throw new Error('Problème d\'autorisation avec le stockage. Veuillez vous reconnecter.');
       } else if (error.message.includes('JWT')) {
@@ -228,6 +310,8 @@ export const uploadAvatar = async (userId: string, file: File) => {
       
       throw error;
     }
+    
+    console.log('Upload successful, getting public URL');
     
     // Get public URL
     const { data: publicUrlData } = supabase.storage
