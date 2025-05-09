@@ -7,7 +7,6 @@ import { BrowserRouter } from "react-router-dom";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { useEffect } from "react";
 import { initStorage } from "./lib/supabase-storage";
-import { setupBaserowAuth } from "./lib/baserow-client";
 
 // Context
 import { AuthProvider } from "./contexts/AuthContext";
@@ -19,21 +18,11 @@ const App = () => {
   // Initialize Supabase storage buckets when the app loads
   useEffect(() => {
     console.log("App mounted, initializing storage...");
-    
     // Use async IIFE for initialization
     (async () => {
       try {
-        // Initialiser Supabase Storage
         await initStorage();
         console.log("Storage initialization completed successfully");
-        
-        // Initialiser Baserow Auth (si possible à ce stade)
-        try {
-          await setupBaserowAuth();
-          console.log("Baserow authentication setup completed");
-        } catch (error) {
-          console.warn("Baserow authentication will be configured after user login:", error);
-        }
       } catch (error) {
         console.error("Storage initialization failed:", error);
       }
