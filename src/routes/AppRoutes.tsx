@@ -16,6 +16,12 @@ import AdminPage from "../pages/admin/AdminPage";
 import NotFound from "../pages/NotFound";
 import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
 import ResetPasswordPage from "../pages/auth/ResetPasswordPage";
+import HostsPage from "../pages/hosts/HostsPage";
+import HostDetailPage from "../pages/hosts/HostDetailPage";
+import AppointmentsPage from "../pages/appointments/AppointmentsPage";
+import AppointmentDetailPage from "../pages/appointments/AppointmentDetailPage";
+import AppointmentNewPage from "../pages/appointments/AppointmentNewPage";
+import BreizhteamAIPage from "../pages/ai/BreizhteamAIPage";
 
 // Layouts
 import MainLayout from "../layouts/MainLayout";
@@ -34,6 +40,12 @@ const AppRoutes = () => {
         <Route path="/venues" element={<VenuesPage />} />
         <Route path="/venues/:id" element={<VenueDetailPage />} />
         <Route path="/members" element={<MembersPage />} />
+        <Route path="/hosts" element={<HostsPage />} />
+        <Route path="/hosts/:id" element={<HostDetailPage />} />
+        <Route path="/appointments" element={<AppointmentsPage />} />
+        <Route path="/appointments/:id" element={<AppointmentDetailPage />} />
+        <Route path="/appointments/new" element={<AppointmentNewPage />} />
+        <Route path="/ai" element={<BreizhteamAIPage />} />
       </Route>
 
       {/* Auth Routes */}

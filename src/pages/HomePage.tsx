@@ -1,280 +1,176 @@
-import React, { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Calendar, MapPin, Users, ArrowRight } from 'lucide-react';
-import { LampDemo } from '@/components/ui/LampDemo';
-import { MembersShowcase } from '@/components/ui/members-showcase';
 
-const HomePage: React.FC = () => {
+import React from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { MembersShowcase } from '@/components/ui/members-showcase';
+import { Calendar, MapPin, Users } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { AspectRatio } from '@/components/ui/aspect-ratio';
+
+const HomePage = () => {
   const navigate = useNavigate();
-  
-  useEffect(() => {
-    console.log("HomePage component mounted");
-  }, []);
-  
-  // Example data - This would come from Supabase in the real app
+
+  // Sample upcoming meetings/escales
   const upcomingEvents = [
     {
       id: 1,
-      title: "Apéro Business",
-      date: "25 Avril 2025",
-      location: "Le Café des Entrepreneurs, Rennes",
-      imageUrl: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80"
+      title: "Café-Networking à Rennes",
+      date: "25 mai 2025",
+      time: "09:00 - 11:00",
+      location: "Café des Entrepreneurs, Rennes",
+      image: "https://images.unsplash.com/photo-1517048676732-d65bc937f952",
+      hostName: "Espace Co-Working Central",
+      attendees: 18,
+      description: "Venez rencontrer les entrepreneurs locaux autour d'un café dans une ambiance conviviale."
     },
     {
       id: 2,
-      title: "Workshop Marketing Digital",
-      date: "10 Mai 2025",
-      location: "Espace Coworking, Saint-Malo",
-      imageUrl: "https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80"
-    }
-  ];
-  
-  const venues = [
-    {
-      id: 1,
-      name: "Le Café des Entrepreneurs",
-      city: "Rennes",
-      description: "Un lieu chaleureux au cœur de Rennes",
-      imageUrl: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80"
+      title: "Atelier Business Model Canvas",
+      date: "2 juin 2025",
+      time: "14:00 - 17:00",
+      location: "Digital Square, Saint-Malo",
+      image: "https://images.unsplash.com/photo-1552581234-26160f608093",
+      hostName: "Digital Square",
+      attendees: 12,
+      description: "Apprenez à structurer votre business model avec l'aide de professionnels."
     },
     {
-      id: 2,
-      name: "Espace Coworking",
-      city: "Saint-Malo",
-      description: "Espace moderne avec vue sur la mer",
-      imageUrl: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80"
+      id: 3,
+      title: "Apéro Entrepreneurs Quimper",
+      date: "15 juin 2025",
+      time: "18:30 - 21:00",
+      location: "Le Comptoir des Entrepreneurs, Quimper",
+      image: "https://images.unsplash.com/photo-1528605248644-14dd04022da1",
+      hostName: "Le Comptoir des Entrepreneurs",
+      attendees: 25,
+      description: "Moment convivial pour échanger entre professionnels de tous secteurs."
     }
   ];
-  
-  const testimonials = [
-    {
-      id: 1,
-      text: "Breizhteam m'a permis de développer mon réseau professionnel et de trouver de nouveaux clients en quelques mois seulement.",
-      author: "Marie Guichard",
-      company: "Agence Web Design",
-      imageUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=256&q=80"
-    },
-    {
-      id: 2,
-      text: "Les événements organisés sont toujours de qualité et dans des lieux exceptionnels. Une vraie communauté d'entrepreneurs dynamiques !",
-      author: "Thomas Legrand",
-      company: "Startup Bretonne",
-      imageUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=256&q=80"
-    }
+
+  // Network statistics
+  const networkStats = [
+    { label: "Membres actifs", value: "215+", icon: <Users className="h-6 w-6 text-breizhteam-orange" /> },
+    { label: "Villes couvertes", value: "12", icon: <MapPin className="h-6 w-6 text-breizhteam-orange" /> },
+    { label: "Événements par an", value: "36", icon: <Calendar className="h-6 w-6 text-breizhteam-orange" /> }
   ];
-  
-  console.log("Rendering HomePage component");
 
   return (
-    <div>
-      {/* Hero Section - Replaced with LampDemo */}
-      <LampDemo />
-
-      {/* Benefits Section */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Pourquoi rejoindre Breizhteam Connections ?
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Un réseau dynamique au service des entrepreneurs bretons
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-gray-50 p-8 rounded-lg text-center">
-              <div className="w-16 h-16 bg-breizhteam-orange rounded-full flex items-center justify-center mx-auto mb-6">
-                <Users className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">Un réseau puissant</h3>
-              <p className="text-gray-600">
-                Connectez-vous avec des entrepreneurs locaux partageant vos valeurs et développez votre réseau professionnel.
-              </p>
-            </div>
-            
-            <div className="bg-gray-50 p-8 rounded-lg text-center">
-              <div className="w-16 h-16 bg-breizhteam-orange rounded-full flex items-center justify-center mx-auto mb-6">
-                <Calendar className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">Des événements de qualité</h3>
-              <p className="text-gray-600">
-                Participez à des rencontres régulières dans des lieux exceptionnels pour échanger et créer des opportunités.
-              </p>
-            </div>
-            
-            <div className="bg-gray-50 p-8 rounded-lg text-center">
-              <div className="w-16 h-16 bg-breizhteam-orange rounded-full flex items-center justify-center mx-auto mb-6">
-                <MapPin className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">Ancrage territorial</h3>
-              <p className="text-gray-600">
-                Valorisez le territoire breton et développez votre activité en local avec des partenaires de confiance.
-              </p>
-            </div>
+    <div className="flex flex-col min-h-screen bg-gray-50">
+      {/* Hero Section */}
+      <section className="bg-gradient-to-b from-white to-gray-100 py-16 md:py-24">
+        <div className="container mx-auto px-4 text-center">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
+            Breizhteam Connections
+          </h1>
+          <p className="text-xl md:text-2xl text-gray-600 mb-8 max-w-2xl mx-auto">
+            Le réseau des entrepreneurs bretons déterminés à développer leur business dans une ambiance conviviale
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button size="lg" onClick={() => navigate('/register')} className="bg-breizhteam-orange hover:bg-breizhteam-orange/90">
+              Rejoindre le réseau
+            </Button>
+            <Button size="lg" variant="outline" onClick={() => navigate('/appointments')}>
+              Voir les événements
+            </Button>
           </div>
         </div>
       </section>
 
-      {/* Members Showcase Section */}
-      <MembersShowcase />
+      {/* Network Statistics */}
+      <section className="py-16 bg-white">
+        <div className="container mx-auto px-4">
+          <h2 className="text-3xl font-bold text-center mb-12">Notre réseau en chiffres</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {networkStats.map((stat, index) => (
+              <div key={index} className="flex flex-col items-center p-6 border rounded-lg bg-white shadow-sm">
+                <div className="mb-4 p-3 bg-gray-50 rounded-full">
+                  {stat.icon}
+                </div>
+                <div className="text-4xl font-bold text-gray-900 mb-2">{stat.value}</div>
+                <div className="text-lg text-gray-600">{stat.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-      {/* Events Section */}
-      <section className="py-16 md:py-24 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Upcoming Events - Escales */}
+      <section className="py-16 bg-gray-50">
+        <div className="container mx-auto px-4">
           <div className="flex justify-between items-center mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
-              Prochains événements
-            </h2>
-            <Button 
-              variant="outline" 
-              onClick={() => navigate('/events')}
-              className="flex items-center"
-            >
-              Voir tous les événements
-              <ArrowRight className="ml-2 h-4 w-4" />
+            <h2 className="text-3xl font-bold">Prochaines escales</h2>
+            <Button variant="outline" onClick={() => navigate('/appointments')}>
+              Voir tout
             </Button>
           </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {upcomingEvents.map((event) => (
-              <Card key={event.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                <div className="relative h-48">
-                  <img 
-                    src={event.imageUrl} 
-                    alt={event.title} 
-                    className="w-full h-full object-cover"
-                  />
+              <Card key={event.id} className="overflow-hidden">
+                <div className="relative">
+                  <AspectRatio ratio={16/9}>
+                    <img
+                      src={event.image}
+                      alt={event.title}
+                      className="object-cover w-full h-full"
+                    />
+                  </AspectRatio>
+                  <div className="absolute top-2 right-2">
+                    <Badge className="bg-breizhteam-orange">
+                      {event.attendees} participant{event.attendees > 1 ? 's' : ''}
+                    </Badge>
+                  </div>
                 </div>
-                <CardContent className="p-6">
-                  <h3 className="text-xl font-bold text-gray-900 mb-2">{event.title}</h3>
-                  <div className="flex items-center text-gray-600 mb-2">
-                    <Calendar className="h-4 w-4 mr-2" />
-                    <span>{event.date}</span>
+                <CardHeader className="pb-2">
+                  <CardTitle>{event.title}</CardTitle>
+                  <CardDescription>
+                    <div className="flex items-center gap-1">
+                      <Calendar className="h-4 w-4" />
+                      <span>{event.date} • {event.time}</span>
+                    </div>
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-start gap-2 mb-3">
+                    <MapPin className="h-4 w-4 mt-0.5 text-gray-500" />
+                    <div>
+                      <div className="font-medium">{event.hostName}</div>
+                      <div className="text-sm text-gray-500">{event.location}</div>
+                    </div>
                   </div>
-                  <div className="flex items-center text-gray-600 mb-4">
-                    <MapPin className="h-4 w-4 mr-2" />
-                    <span>{event.location}</span>
-                  </div>
-                  <Button 
-                    onClick={() => navigate(`/events/${event.id}`)}
-                    className="w-full bg-breizhteam-orange hover:bg-opacity-90"
-                  >
+                  <p className="text-sm text-gray-600 line-clamp-2">{event.description}</p>
+                </CardContent>
+                <CardFooter>
+                  <Button variant="default" className="w-full" onClick={() => navigate(`/appointments/${event.id}`)}>
                     S'inscrire
                   </Button>
-                </CardContent>
+                </CardFooter>
               </Card>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Venues Section */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
-              Nos lieux de rencontre
-            </h2>
-            <Button 
-              variant="outline" 
-              onClick={() => navigate('/venues')}
-              className="flex items-center"
-            >
-              Découvrir tous les lieux
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {venues.map((venue) => (
-              <Card key={venue.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                <div className="relative h-48">
-                  <img 
-                    src={venue.imageUrl} 
-                    alt={venue.name} 
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <CardContent className="p-6">
-                  <h3 className="text-xl font-bold text-gray-900 mb-2">{venue.name}</h3>
-                  <div className="flex items-center text-gray-600 mb-4">
-                    <MapPin className="h-4 w-4 mr-2" />
-                    <span>{venue.city}</span>
-                  </div>
-                  <p className="text-gray-600 mb-4">{venue.description}</p>
-                  <Button 
-                    variant="outline"
-                    onClick={() => navigate(`/venues/${venue.id}`)}
-                  >
-                    En savoir plus
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Member Testimonials */}
+      <MembersShowcase />
 
-      {/* Testimonials */}
-      <section className="py-16 md:py-24 bg-gray-900 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">
-              Ce que disent nos membres
-            </h2>
-            <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-              Découvrez les témoignages des entrepreneurs qui ont rejoint notre réseau
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {testimonials.map((testimonial) => (
-              <div key={testimonial.id} className="bg-gray-800 p-6 rounded-lg">
-                <p className="italic text-gray-300 mb-6">"{testimonial.text}"</p>
-                <div className="flex items-center">
-                  <img 
-                    src={testimonial.imageUrl} 
-                    alt={testimonial.author} 
-                    className="w-12 h-12 rounded-full object-cover mr-4"
-                  />
-                  <div>
-                    <h4 className="font-medium">{testimonial.author}</h4>
-                    <p className="text-sm text-gray-400">{testimonial.company}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-16 md:py-24 bg-breizhteam-orange text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      {/* Call to Action */}
+      <section className="py-16 md:py-24 bg-breizhteam-orange text-white text-center">
+        <div className="container mx-auto px-4">
           <h2 className="text-3xl md:text-4xl font-bold mb-6">
-            Prêt à rejoindre notre réseau ?
+            Prêt à rejoindre notre communauté d'entrepreneurs ?
           </h2>
-          <p className="text-xl mb-8 max-w-3xl mx-auto">
-            Adhérez à Breizhteam Connections et développez votre entreprise grâce à un réseau professionnel engagé et dynamique.
+          <p className="text-xl mb-8 max-w-2xl mx-auto">
+            Développez votre réseau professionnel et participez à nos événements exclusifs
           </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <Button 
-              className="bg-white text-breizhteam-orange hover:bg-gray-100 px-6 py-3"
-              onClick={() => navigate('/register')}
-            >
-              Devenir membre
-            </Button>
-            <Button 
-              variant="outline" 
-              className="border-white text-white hover:bg-white hover:text-breizhteam-orange px-6 py-3"
-              onClick={() => navigate('/events')}
-            >
-              Voir nos événements
-            </Button>
-          </div>
+          <Button 
+            size="lg" 
+            variant="outline" 
+            className="text-white border-white hover:bg-white/20"
+            onClick={() => navigate('/register')}
+          >
+            Devenir membre
+          </Button>
         </div>
       </section>
     </div>
