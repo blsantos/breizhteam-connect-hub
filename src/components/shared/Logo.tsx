@@ -5,9 +5,10 @@ import { Link } from 'react-router-dom';
 interface LogoProps {
   size?: 'small' | 'medium' | 'large';
   withText?: boolean;
+  className?: string;
 }
 
-const Logo: React.FC<LogoProps> = ({ size = 'medium', withText = true }) => {
+const Logo: React.FC<LogoProps> = ({ size = 'medium', withText = true, className = '' }) => {
   const sizeClasses = {
     small: 'h-8 w-8',
     medium: 'h-12 w-12',
@@ -21,7 +22,7 @@ const Logo: React.FC<LogoProps> = ({ size = 'medium', withText = true }) => {
   };
 
   return (
-    <Link to="/" className="flex items-center">
+    <Link to="/" className={`flex items-center ${className}`}>
       <img
         src="/public/lovable-uploads/5ffb30aa-68c4-4666-8b0f-877e67093d32.png"
         alt="Breizhteam Connections Logo"
