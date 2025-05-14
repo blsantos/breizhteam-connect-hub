@@ -1,9 +1,10 @@
 
 import React from 'react';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
-import { X } from 'lucide-react';
+import SearchFilter from './filters/SearchFilter';
+import BusinessAreaFilter from './filters/BusinessAreaFilter';
+import ProfessionalSphereFilter from './filters/ProfessionalSphereFilter';
+import CityFilter from './filters/CityFilter';
+import RoleFilter from './filters/RoleFilter';
 
 interface MembersFiltersProps {
   searchTerm: string;
@@ -38,76 +39,38 @@ const MembersFilters: React.FC<MembersFiltersProps> = ({
   cities,
   clearFilters
 }) => {
-  
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(e.target.value);
-  };
-
   return (
     <div className="space-y-4">
       <div className="flex-1">
-        <Input
-          placeholder="Rechercher un membre, une entreprise, une description..."
-          value={searchTerm}
-          onChange={handleSearchChange}
-          className="w-full"
+        <SearchFilter 
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
         />
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Select value={businessAreaFilter} onValueChange={setBusinessAreaFilter}>
-          <SelectTrigger>
-            <SelectValue placeholder="Domaine d'activité" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Tous les domaines</SelectItem>
-            {businessAreas.map((area) => (
-              <SelectItem key={area} value={area}>
-                {area}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <BusinessAreaFilter 
+          businessAreaFilter={businessAreaFilter}
+          setBusinessAreaFilter={setBusinessAreaFilter}
+          businessAreas={businessAreas}
+        />
         
-        <Select value={sphereFilter} onValueChange={setSphereFilter}>
-          <SelectTrigger>
-            <SelectValue placeholder="Sphère professionnelle" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Toutes les sphères</SelectItem>
-            {professionalSpheres.map((sphere) => (
-              <SelectItem key={sphere} value={sphere}>
-                {sphere}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <ProfessionalSphereFilter 
+          sphereFilter={sphereFilter}
+          setSphereFilter={setSphereFilter}
+          professionalSpheres={professionalSpheres}
+        />
         
-        <Select value={cityFilter} onValueChange={setCityFilter}>
-          <SelectTrigger>
-            <SelectValue placeholder="Ville" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Toutes les villes</SelectItem>
-            {cities.map((city) => (
-              <SelectItem key={city} value={city}>
-                {city}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <CityFilter 
+          cityFilter={cityFilter}
+          setCityFilter={setCityFilter}
+          cities={cities}
+        />
         
-        <Select value={roleFilter} onValueChange={setRoleFilter}>
-          <SelectTrigger>
-            <SelectValue placeholder="Rôle" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Tous les rôles</SelectItem>
-            <SelectItem value="admin">Administrateur</SelectItem>
-            <SelectItem value="member">Membre</SelectItem>
-            <SelectItem value="host">Hôte</SelectItem>
-          </SelectContent>
-        </Select>
+        <RoleFilter 
+          roleFilter={roleFilter}
+          setRoleFilter={setRoleFilter}
+        />
       </div>
     </div>
   );

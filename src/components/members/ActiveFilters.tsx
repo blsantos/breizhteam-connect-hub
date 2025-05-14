@@ -1,7 +1,6 @@
 
 import React from 'react';
-import { Badge } from '@/components/ui/badge';
-import { X } from 'lucide-react';
+import FilterBadge from './filters/FilterBadge';
 
 interface ActiveFiltersProps {
   businessAreaFilter: string;
@@ -34,54 +33,48 @@ const ActiveFilters: React.FC<ActiveFiltersProps> = ({
 }) => {
   if (activeFiltersCount === 0) return null;
   
+  const getRoleDisplayName = (role: string): string => {
+    switch(role) {
+      case 'admin': return 'Administrateur';
+      case 'host': return 'Hôte';
+      case 'member': return 'Membre';
+      default: return role;
+    }
+  };
+  
   return (
     <div className="flex items-center justify-between">
       <div className="flex flex-wrap gap-2 items-center">
         <span className="text-sm text-muted-foreground mr-2">Filtres actifs:</span>
         {businessAreaFilter !== 'all' && (
-          <Badge variant="secondary" className="flex items-center gap-1">
-            {businessAreaFilter}
-            <X 
-              className="h-3 w-3 cursor-pointer" 
-              onClick={() => setBusinessAreaFilter('all')}
-            />
-          </Badge>
+          <FilterBadge 
+            label={businessAreaFilter}
+            onRemove={() => setBusinessAreaFilter('all')}
+          />
         )}
         {sphereFilter !== 'all' && (
-          <Badge variant="secondary" className="flex items-center gap-1">
-            {sphereFilter}
-            <X 
-              className="h-3 w-3 cursor-pointer" 
-              onClick={() => setSphereFilter('all')}
-            />
-          </Badge>
+          <FilterBadge 
+            label={sphereFilter}
+            onRemove={() => setSphereFilter('all')}
+          />
         )}
         {cityFilter !== 'all' && (
-          <Badge variant="secondary" className="flex items-center gap-1">
-            {cityFilter}
-            <X 
-              className="h-3 w-3 cursor-pointer" 
-              onClick={() => setCityFilter('all')}
-            />
-          </Badge>
+          <FilterBadge 
+            label={cityFilter}
+            onRemove={() => setCityFilter('all')}
+          />
         )}
         {roleFilter !== 'all' && (
-          <Badge variant="secondary" className="flex items-center gap-1">
-            {roleFilter === 'admin' ? 'Administrateur' : roleFilter === 'host' ? 'Hôte' : 'Membre'}
-            <X 
-              className="h-3 w-3 cursor-pointer" 
-              onClick={() => setRoleFilter('all')}
-            />
-          </Badge>
+          <FilterBadge 
+            label={getRoleDisplayName(roleFilter)}
+            onRemove={() => setRoleFilter('all')}
+          />
         )}
         {searchTerm && (
-          <Badge variant="secondary" className="flex items-center gap-1">
-            Recherche: "{searchTerm}"
-            <X 
-              className="h-3 w-3 cursor-pointer" 
-              onClick={() => setSearchTerm('')}
-            />
-          </Badge>
+          <FilterBadge 
+            label={`Recherche: "${searchTerm}"`}
+            onRemove={() => setSearchTerm('')}
+          />
         )}
       </div>
       <button 
