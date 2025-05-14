@@ -245,13 +245,15 @@ const HostsPage = () => {
         <CardContent>
           <div className="flex flex-col space-y-4">
             <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1">
+              <div className="flex-1 relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <Search className="h-4 w-4 text-gray-400" />
+                </div>
                 <Input
                   placeholder="Rechercher un hôte..."
                   value={searchTerm}
                   onChange={handleSearchChange}
-                  className="w-full"
-                  icon={<Search className="h-4 w-4" />}
+                  className="w-full pl-10"
                 />
               </div>
               
