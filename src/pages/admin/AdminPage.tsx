@@ -50,6 +50,8 @@ const AdminPage: React.FC = () => {
             hosts={hosts} 
             loading={loading} 
             onUpdateRole={updateUserRole} 
+            onUpdateMember={updateMember}
+            onDeleteMember={deleteMember}
           />
         </TabsContent>
         
