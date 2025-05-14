@@ -26,7 +26,9 @@ const MembersPage: React.FC = () => {
     professionalSpheres,
     cities,
     roles,
-    fetchMembers
+    fetchMembers,
+    updateMember,
+    deleteMember
   } = useMembers();
 
   useEffect(() => {
@@ -129,7 +131,13 @@ const MembersPage: React.FC = () => {
                 </p>
               </div>
 
-              <MembersList members={filteredMembers} loading={loading} />
+              <MembersList 
+                members={filteredMembers} 
+                loading={loading} 
+                onUpdateMember={isAdmin ? updateMember : undefined}
+                onDeleteMember={isAdmin ? deleteMember : undefined}
+                showActions={isAdmin}
+              />
             </CardContent>
           </Card>
         </TabsContent>

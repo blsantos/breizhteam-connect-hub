@@ -6,10 +6,17 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/components/ui/use-toast';
+import MemberEditDialog from '@/components/members/MemberEditDialog';
+import MemberDeleteDialog from '@/components/members/MemberDeleteDialog';
+import { Pencil, Trash2 } from 'lucide-react';
 
 const AdminMembers: React.FC = () => {
   const [members, setMembers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [editingMember, setEditingMember] = useState<any | null>(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [deletingMember, setDeletingMember] = useState<any | null>(null);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -92,6 +99,81 @@ const AdminMembers: React.FC = () => {
     }
   };
 
+  const updateMember = async (id: string, memberData: any) => {
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update(memberData)
+        .eq('id', id);
+
+      if (error) throw error;
+      
+      toast({
+        title: "Membre mis à jour",
+        description: "Les informations du membre ont été mises à jour avec succès"
+      });
+      
+      // Refresh the list
+      fetchMembers();
+      
+      return { success: true };
+    } catch (error) {
+      console.error('Error updating member:', error);
+      toast({
+        variant: "destructive",
+        title: "Erreur",
+        description: "Impossible de mettre à jour le membre"
+      });
+      return { success: false, error };
+    }
+  };
+
+  const deleteMember = async (id: string) => {
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+      
+      toast({
+        title: "Membre supprimé",
+        description: "Le membre a été supprimé avec succès"
+      });
+      
+      // Refresh the list
+      fetchMembers();
+      
+      return { success: true };
+    } catch (error) {
+      console.error('Error deleting member:', error);
+      toast({
+        variant: "destructive",
+        title: "Erreur",
+        description: "Impossible de supprimer le membre"
+      });
+      return { success: false, error };
+    }
+  };
+
+  const handleEditMember = (member: any) => {
+    setEditingMember(member);
+    setIsEditDialogOpen(true);
+  };
+
+  const handleDeleteMember = (member: any) => {
+    setDeletingMember(member);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (deletingMember) {
+      await deleteMember(deletingMember.id);
+      setIsDeleteDialogOpen(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold">Gestion des membres</h1>
@@ -146,6 +228,25 @@ const AdminMembers: React.FC = () => {
                     <Badge variant={member.status === 'active' ? "default" : "secondary"}>
                       {member.status === 'active' ? 'Actif' : member.status === 'pending' ? 'En attente' : 'Inactif'}
                     </Badge>
+
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => handleEditMember(member)} 
+                      title="Modifier le membre"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => handleDeleteMember(member)} 
+                      title="Supprimer le membre"
+                      className="text-red-500 hover:text-red-700"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -159,6 +260,24 @@ const AdminMembers: React.FC = () => {
           )}
         </CardContent>
       </Card>
+
+      {editingMember && (
+        <MemberEditDialog 
+          member={editingMember}
+          open={isEditDialogOpen}
+          onOpenChange={setIsEditDialogOpen}
+          onSave={updateMember}
+        />
+      )}
+      
+      {deletingMember && (
+        <MemberDeleteDialog
+          open={isDeleteDialogOpen}
+          onOpenChange={setIsDeleteDialogOpen}
+          onConfirm={handleConfirmDelete}
+          memberName={deletingMember.full_name || "ce membre"}
+        />
+      )}
     </div>
   );
 };

@@ -10,7 +10,14 @@ import AdminHostsTab from '@/components/admin/AdminHostsTab';
 import AdminSettingsTab from '@/components/admin/AdminSettingsTab';
 
 const AdminPage: React.FC = () => {
-  const { members, hosts, loading, updateUserRole } = useAdminData();
+  const { 
+    members, 
+    hosts, 
+    loading, 
+    updateUserRole, 
+    updateMember,
+    deleteMember
+  } = useAdminData();
 
   return (
     <div className="space-y-6">
@@ -33,6 +40,8 @@ const AdminPage: React.FC = () => {
             members={members} 
             loading={loading} 
             onUpdateRole={updateUserRole} 
+            onUpdateMember={updateMember}
+            onDeleteMember={deleteMember}
           />
         </TabsContent>
         
