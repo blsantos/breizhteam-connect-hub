@@ -9,15 +9,21 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      Breizhteams: {
+      breizhteam_contacts: {
         Row: {
-          "E-mail": string | null
+          created_at: string | null
+          email: string | null
+          id: string
         }
         Insert: {
-          "E-mail"?: string | null
+          created_at?: string | null
+          email?: string | null
+          id?: string
         }
         Update: {
-          "E-mail"?: string | null
+          created_at?: string | null
+          email?: string | null
+          id?: string
         }
         Relationships: []
       }

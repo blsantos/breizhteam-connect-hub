@@ -1,5 +1,13 @@
 
 import { Routes, Route } from "react-router-dom";
+import { lazy, Suspense } from "react";
+
+// Layouts
+import MainLayout from "../layouts/MainLayout";
+import AuthLayout from "../layouts/AuthLayout";
+import DashboardLayout from "../layouts/DashboardLayout";
+import AdminLayout from "../layouts/AdminLayout";
+import HostLayout from "../layouts/HostLayout";
 
 // Pages
 import HomePage from "../pages/HomePage";
@@ -23,11 +31,18 @@ import AppointmentDetailPage from "../pages/appointments/AppointmentDetailPage";
 import AppointmentNewPage from "../pages/appointments/AppointmentNewPage";
 import BreizhteamAIPage from "../pages/ai/BreizhteamAIPage";
 
-// Layouts
-import MainLayout from "../layouts/MainLayout";
-import AuthLayout from "../layouts/AuthLayout";
-import DashboardLayout from "../layouts/DashboardLayout";
-import AdminLayout from "../layouts/AdminLayout";
+// Lazy loaded admin pages
+const AdminDashboard = lazy(() => import("../pages/admin/AdminDashboard"));
+const AdminMembers = lazy(() => import("../pages/admin/AdminMembers"));
+const AdminHosts = lazy(() => import("../pages/admin/AdminHosts"));
+const AdminSettings = lazy(() => import("../pages/admin/AdminSettings"));
+
+// Loading component for lazy loaded pages
+const PageLoader = () => (
+  <div className="flex items-center justify-center h-full">
+    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-breizhteam-orange"></div>
+  </div>
+);
 
 const AppRoutes = () => {
   return (
@@ -40,12 +55,6 @@ const AppRoutes = () => {
         <Route path="/venues" element={<VenuesPage />} />
         <Route path="/venues/:id" element={<VenueDetailPage />} />
         <Route path="/members" element={<MembersPage />} />
-        <Route path="/hosts" element={<HostsPage />} />
-        <Route path="/hosts/:id" element={<HostDetailPage />} />
-        <Route path="/appointments" element={<AppointmentsPage />} />
-        <Route path="/appointments/:id" element={<AppointmentDetailPage />} />
-        <Route path="/appointments/new" element={<AppointmentNewPage />} />
-        <Route path="/ai" element={<BreizhteamAIPage />} />
       </Route>
 
       {/* Auth Routes */}
@@ -60,11 +69,54 @@ const AppRoutes = () => {
       <Route element={<DashboardLayout />}>
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/appointments" element={<AppointmentsPage />} />
+        <Route path="/appointments/:id" element={<AppointmentDetailPage />} />
+        <Route path="/appointments/new" element={<AppointmentNewPage />} />
+        <Route path="/ai" element={<BreizhteamAIPage />} />
       </Route>
 
-      {/* Admin Routes */}
-      <Route element={<AdminLayout />}>
-        <Route path="/admin" element={<AdminPage />} />
+      {/* Admin Routes - Clear separation for admin interface */}
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<AdminPage />} />
+        <Route 
+          path="dashboard" 
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <AdminDashboard />
+            </Suspense>
+          } 
+        />
+        <Route 
+          path="members" 
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <AdminMembers />
+            </Suspense>
+          } 
+        />
+        <Route 
+          path="hosts" 
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <AdminHosts />
+            </Suspense>
+          } 
+        />
+        <Route 
+          path="settings" 
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <AdminSettings />
+            </Suspense>
+          } 
+        />
+      </Route>
+
+      {/* Host Routes - New section for host-specific features */}
+      <Route path="/host" element={<HostLayout />}>
+        <Route path="dashboard" element={<DashboardPage />} />
+        <Route path="venues" element={<VenuesPage />} />
+        <Route path="appointments" element={<AppointmentsPage />} />
       </Route>
 
       {/* Catch-all route */}
