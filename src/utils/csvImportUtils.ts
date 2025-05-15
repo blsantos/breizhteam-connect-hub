@@ -59,6 +59,23 @@ export const parseCsvContent = (csvContent: string): { headers: string[], rows: 
   return { headers, rows: dataRows };
 };
 
+// Sanitize an input string to remove problematic content
+const sanitizeInput = (value: string): string => {
+  if (!value) return '';
+  
+  // Check if the value looks like a URL or phone number with excessive length
+  if (value.includes('http') || 
+      value.includes('v5.airtable') || 
+      value.length > 100 && (value.includes('+') || /^\+?\d+/.test(value))) {
+    return '';
+  }
+  
+  // Remove any content in parentheses that looks like an airtable URL
+  return value.replace(/\(https:\/\/v5\.airtableusercontent\.com\/.*?\)/g, '')
+    .replace(/https:\/\/v5\.airtableusercontent\.com\/.*?(?=,|$)/g, '')
+    .trim();
+};
+
 // Map CSV row data to database fields
 export const mapRowToMember = (headers: string[], values: string[], fieldMap: Record<string, string>): Record<string, any> => {
   const member: Record<string, any> = {};
@@ -67,8 +84,16 @@ export const mapRowToMember = (headers: string[], values: string[], fieldMap: Re
   headers.forEach((header, index) => {
     if (index < values.length) {
       const field = fieldMap[header] || header;
-      if (values[index] && values[index] !== 'NaN' && values[index] !== 'nan' && values[index] !== 'None') {
-        member[field] = values[index];
+      if (values[index] && 
+          values[index] !== 'NaN' && 
+          values[index] !== 'nan' && 
+          values[index] !== 'None') {
+        
+        // Sanitize the value before adding it to the member object
+        const sanitizedValue = sanitizeInput(values[index]);
+        if (sanitizedValue) {
+          member[field] = sanitizedValue;
+        }
       }
     }
   });
@@ -88,6 +113,12 @@ export const mapRowToMember = (headers: string[], values: string[], fieldMap: Re
     member.status = 'active';
   }
   
+  // Validate the member has minimum required data
+  if (!member.full_name && !member.email) {
+    // Skip this member entirely if no name or email
+    return {};
+  }
+  
   return member;
 };
 
@@ -98,6 +129,12 @@ export const processMember = async (
   rowIndex: number
 ): Promise<boolean> => {
   try {
+    // Skip empty or invalid member data
+    if (Object.keys(member).length === 0) {
+      addLog(`Ligne ${rowIndex}: Ignorée - Données insuffisantes`);
+      return false;
+    }
+    
     if (!member.email) {
       addLog(`Ligne ${rowIndex}: Erreur - Email manquant`);
       return false;
@@ -146,7 +183,7 @@ export const processMember = async (
     return true;
   } catch (err: any) {
     console.error("Error processing member:", err);
-    addLog(`Ligne ${rowIndex}: Erreur lors du traitement de ${member.email}: ${err.message}`);
+    addLog(`Ligne ${rowIndex}: Erreur lors du traitement de ${member.email || 'membre inconnu'}: ${err.message}`);
     return false;
   }
 };
@@ -169,12 +206,21 @@ export const importCsvMembers = async (
     const fieldMap = getFieldMap();
     
     addLog(`Import démarré avec ${rows.length} lignes à traiter`);
+    addLog(`En-têtes détectés: ${headers.join(', ')}`);
     
     for (let i = 0; i < rows.length; i++) {
       const values = rows[i];
       if (values.length === 0) continue;
       
       const member = mapRowToMember(headers, values, fieldMap);
+      
+      // Skip empty members
+      if (Object.keys(member).length === 0) {
+        addLog(`Ligne ${i + 1}: Ignorée - Données insuffisantes ou invalides`);
+        result.errors++;
+        continue;
+      }
+      
       const success = await processMember(member, addLog, i + 1);
       
       if (success) {

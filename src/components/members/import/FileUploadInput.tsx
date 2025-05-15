@@ -29,8 +29,8 @@ const FileUploadInput = forwardRef<HTMLInputElement, FileUploadInputProps>(
           <Info className="h-4 w-4" />
           <AlertTitle>Format attendu</AlertTitle>
           <AlertDescription>
-            Le fichier CSV devrait contenir les colonnes telles que E-mail, Nom, Prénom, Entreprise, Domaine d'activité, etc.
-            Les colonnes seront automatiquement mappées aux champs correspondants dans la base de données.
+            <p>Le fichier CSV devrait contenir les colonnes telles que E-mail, Nom, Prénom, Entreprise, etc.</p>
+            <p className="mt-2 text-amber-600">Attention: Les données provenant directement d'Airtable peuvent contenir des URL et des données brutes incorrectes. Vérifiez vos données avant de les importer.</p>
           </AlertDescription>
         </Alert>
       </div>
