@@ -7,16 +7,21 @@ import {
 const TOAST_LIMIT = 5;
 const TOAST_REMOVE_DELAY = 1000000;
 
-// Define base toast properties without circular references
+// Define the base ToasterToastProps interface with optional open property
 type ToasterToastProps = {
   id: string;
   title?: React.ReactNode;
   description?: React.ReactNode;
   action?: ToastActionElement;
-  open: boolean;
+  open?: boolean; // Make open optional for external API usage
   onOpenChange?: (open: boolean) => void;
   variant?: "default" | "destructive";
   className?: string;
+};
+
+// Internal toast type that always has the open property
+type InternalToast = ToasterToastProps & {
+  open: boolean; // Required internally
 };
 
 const actionTypes = {
@@ -54,7 +59,7 @@ type Action =
     };
 
 interface State {
-  toasts: ToasterToastProps[];
+  toasts: InternalToast[];
 }
 
 const toastTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
@@ -82,7 +87,7 @@ export const reducer = (state: State, action: Action): State => {
         ...state,
         toasts: [
           ...state.toasts,
-          { ...action.toast, id: genId() },
+          { ...action.toast, id: genId(), open: true } as InternalToast,
         ].slice(0, TOAST_LIMIT),
       };
 
@@ -144,8 +149,8 @@ function dispatch(action: Action) {
   });
 }
 
-// Simpler type for toast function input
-type ToastProps = Omit<ToasterToastProps, "id">;
+// Public toast props type without requiring internal fields
+export type ToastProps = Omit<ToasterToastProps, "id">;
 
 function toast(props: ToastProps) {
   const id = genId();
@@ -155,11 +160,12 @@ function toast(props: ToastProps) {
     toast: {
       ...props,
       id,
-      open: true,
       onOpenChange: (open) => {
         if (!open) {
           dispatch({ type: actionTypes.DISMISS_TOAST, toastId: id });
         }
+        // Call the original onOpenChange if provided
+        props.onOpenChange?.(open);
       },
     },
   });
