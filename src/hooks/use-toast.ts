@@ -1,4 +1,3 @@
-
 import * as React from "react";
 import {
   ToastActionElement,
@@ -43,7 +42,7 @@ type ActionType = typeof actionTypes;
 type Action =
   | {
       type: ActionType["ADD_TOAST"];
-      toast: Omit<ToasterToastProps, "id">;
+      toast: ToasterToastProps; // Changed from Omit<ToasterToastProps, "id"> to full type
     }
   | {
       type: ActionType["UPDATE_TOAST"];
@@ -87,7 +86,7 @@ export const reducer = (state: State, action: Action): State => {
         ...state,
         toasts: [
           ...state.toasts,
-          { ...action.toast, id: genId(), open: true } as InternalToast,
+          { ...action.toast, open: true } as InternalToast, // Ensure open is true for new toasts
         ].slice(0, TOAST_LIMIT),
       };
 
@@ -159,7 +158,7 @@ function toast(props: ToastProps) {
     type: actionTypes.ADD_TOAST,
     toast: {
       ...props,
-      id,
+      id, // Adding id to the toast object
       onOpenChange: (open) => {
         if (!open) {
           dispatch({ type: actionTypes.DISMISS_TOAST, toastId: id });
