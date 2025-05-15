@@ -2,12 +2,12 @@
 import * as React from "react";
 import {
   ToastActionElement,
-  ToastProps,
 } from "@/components/ui/toast";
 
 const TOAST_LIMIT = 5;
 const TOAST_REMOVE_DELAY = 1000000;
 
+// Define base toast properties without circular references
 type ToasterToastProps = {
   id: string;
   title?: React.ReactNode;
@@ -15,9 +15,9 @@ type ToasterToastProps = {
   action?: ToastActionElement;
   open: boolean;
   onOpenChange?: (open: boolean) => void;
+  variant?: "default" | "destructive";
+  className?: string;
 };
-
-type ToasterToast = ToastProps & ToasterToastProps;
 
 const actionTypes = {
   ADD_TOAST: "ADD_TOAST",
@@ -38,11 +38,11 @@ type ActionType = typeof actionTypes;
 type Action =
   | {
       type: ActionType["ADD_TOAST"];
-      toast: Omit<ToasterToast, "id">;
+      toast: Omit<ToasterToastProps, "id">;
     }
   | {
       type: ActionType["UPDATE_TOAST"];
-      toast: Partial<ToasterToast> & { id: string };
+      toast: Partial<ToasterToastProps> & { id: string };
     }
   | {
       type: ActionType["DISMISS_TOAST"];
@@ -54,7 +54,7 @@ type Action =
     };
 
 interface State {
-  toasts: ToasterToast[];
+  toasts: ToasterToastProps[];
 }
 
 const toastTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
@@ -144,7 +144,8 @@ function dispatch(action: Action) {
   });
 }
 
-type ToastProps = Omit<ToasterToast, "id">;
+// Simpler type for toast function input
+type ToastProps = Omit<ToasterToastProps, "id">;
 
 function toast(props: ToastProps) {
   const id = genId();
@@ -166,7 +167,7 @@ function toast(props: ToastProps) {
   return {
     id,
     dismiss: () => dispatch({ type: actionTypes.DISMISS_TOAST, toastId: id }),
-    update: (props: ToasterToast) =>
+    update: (props: ToastProps) =>
       dispatch({
         type: actionTypes.UPDATE_TOAST,
         toast: { ...props, id },
