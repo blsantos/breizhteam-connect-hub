@@ -12,7 +12,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Calendar, Home, LogOut, Settings, User, Users } from 'lucide-react';
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+  navigationMenuTriggerStyle,
+} from '@/components/ui/navigation-menu';
+import { Calendar, Home, LogOut, MapPin, Settings, User, Users } from 'lucide-react';
 
 const MainNavigation = () => {
   const location = useLocation();
@@ -33,6 +42,9 @@ const MainNavigation = () => {
     return nameParts[0].substring(0, 2).toUpperCase();
   };
 
+  const isAdmin = profile?.role === 'admin';
+  const isHost = profile?.role === 'host';
+
   return (
     <header className="bg-white border-b border-gray-200 sticky top-0 z-30">
       <div className="container mx-auto px-4">
@@ -42,51 +54,131 @@ const MainNavigation = () => {
               <Logo className="h-10 w-auto" />
             </div>
             <nav className="hidden md:ml-6 md:flex md:space-x-2">
-              <Link 
-                to="/" 
-                className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/')}`}
-              >
-                <span className="flex items-center">
-                  <Home className="h-4 w-4 mr-2" />
-                  Accueil
-                </span>
-              </Link>
-              <Link 
-                to="/members" 
-                className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/members')}`}
-              >
-                <span className="flex items-center">
-                  <Users className="h-4 w-4 mr-2" />
-                  Gérer Membres
-                </span>
-              </Link>
-              <Link 
-                to="/hosts" 
-                className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/hosts')}`}
-              >
-                <span className="flex items-center">
-                  <User className="h-4 w-4 mr-2" />
-                  Gérer Hôtes
-                </span>
-              </Link>
-              <Link 
-                to="/appointments" 
-                className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/appointments')}`}
-              >
-                <span className="flex items-center">
-                  <Calendar className="h-4 w-4 mr-2" />
-                  Gérer Les RDV's
-                </span>
-              </Link>
-              <Link 
-                to="/ai" 
-                className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/ai')}`}
-              >
-                <span className="flex items-center">
-                  <span className="mr-2">🤖</span>
-                  Breizhteam A.I.
-                </span>
-              </Link>
+              <NavigationMenu>
+                <NavigationMenuList>
+                  <NavigationMenuItem>
+                    <Link 
+                      to="/" 
+                      className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/')}`}
+                    >
+                      <span className="flex items-center">
+                        <Home className="h-4 w-4 mr-2" />
+                        Accueil
+                      </span>
+                    </Link>
+                  </NavigationMenuItem>
+
+                  {/* Public Navigation */}
+                  <NavigationMenuItem>
+                    <NavigationMenuTrigger>Explorer</NavigationMenuTrigger>
+                    <NavigationMenuContent>
+                      <ul className="grid grid-cols-1 gap-3 p-4 w-[220px]">
+                        <li>
+                          <Link to="/members">
+                            <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+                              <div className="flex items-center">
+                                <Users className="h-4 w-4 mr-2" />
+                                <span>Annuaire des Membres</span>
+                              </div>
+                            </NavigationMenuLink>
+                          </Link>
+                        </li>
+                        <li>
+                          <Link to="/events">
+                            <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+                              <div className="flex items-center">
+                                <Calendar className="h-4 w-4 mr-2" />
+                                <span>Événements</span>
+                              </div>
+                            </NavigationMenuLink>
+                          </Link>
+                        </li>
+                        <li>
+                          <Link to="/venues">
+                            <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+                              <div className="flex items-center">
+                                <MapPin className="h-4 w-4 mr-2" />
+                                <span>Lieux</span>
+                              </div>
+                            </NavigationMenuLink>
+                          </Link>
+                        </li>
+                      </ul>
+                    </NavigationMenuContent>
+                  </NavigationMenuItem>
+
+                  {/* Member-specific Navigation */}
+                  {user && (
+                    <NavigationMenuItem>
+                      <NavigationMenuTrigger>Mon Espace</NavigationMenuTrigger>
+                      <NavigationMenuContent>
+                        <ul className="grid grid-cols-1 gap-3 p-4 w-[220px]">
+                          <li>
+                            <Link to="/profile">
+                              <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+                                <div className="flex items-center">
+                                  <User className="h-4 w-4 mr-2" />
+                                  <span>Profil</span>
+                                </div>
+                              </NavigationMenuLink>
+                            </Link>
+                          </li>
+                          <li>
+                            <Link to="/dashboard">
+                              <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+                                <div className="flex items-center">
+                                  <Home className="h-4 w-4 mr-2" />
+                                  <span>Tableau de Bord</span>
+                                </div>
+                              </NavigationMenuLink>
+                            </Link>
+                          </li>
+                          <li>
+                            <Link to="/appointments">
+                              <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+                                <div className="flex items-center">
+                                  <Calendar className="h-4 w-4 mr-2" />
+                                  <span>Mes Rendez-vous</span>
+                                </div>
+                              </NavigationMenuLink>
+                            </Link>
+                          </li>
+                        </ul>
+                      </NavigationMenuContent>
+                    </NavigationMenuItem>
+                  )}
+
+                  {/* Admin-specific Navigation */}
+                  {isAdmin && (
+                    <NavigationMenuItem>
+                      <Link 
+                        to="/admin" 
+                        className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/admin')}`}
+                      >
+                        <span className="flex items-center">
+                          <span className="mr-2">🛡️</span>
+                          Administration
+                        </span>
+                      </Link>
+                    </NavigationMenuItem>
+                  )}
+
+                  {/* Host-specific Navigation */}
+                  {isHost && (
+                    <NavigationMenuItem>
+                      <Link 
+                        to="/host/dashboard" 
+                        className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/host/dashboard')}`}
+                      >
+                        <span className="flex items-center">
+                          <span className="mr-2">🏠</span>
+                          Espace Hôte
+                        </span>
+                      </Link>
+                    </NavigationMenuItem>
+                  )}
+                </NavigationMenuList>
+              </NavigationMenu>
             </nav>
           </div>
           <div className="hidden md:ml-6 md:flex md:items-center">
@@ -109,7 +201,7 @@ const MainNavigation = () => {
                     <span>Profil</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => window.location.href = '/dashboard'}>
-                    <Settings className="mr-2 h-4 w-4" />
+                    <Home className="mr-2 h-4 w-4" />
                     <span>Tableau de bord</span>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />

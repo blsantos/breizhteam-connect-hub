@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAdminData } from '@/hooks/useAdminData';
 
@@ -18,12 +19,41 @@ const AdminPage: React.FC = () => {
     updateMember,
     deleteMember
   } = useAdminData();
+  const location = useLocation();
+  const navigate = useNavigate();
+  
+  // Determine active tab based on the current route
+  const getActiveTab = () => {
+    const path = location.pathname;
+    if (path.includes('/admin/members')) return 'members';
+    if (path.includes('/admin/hosts')) return 'hosts';
+    if (path.includes('/admin/settings')) return 'settings';
+    return 'dashboard';
+  };
+
+  // Handle tab change by navigating to appropriate route
+  const handleTabChange = (value: string) => {
+    switch (value) {
+      case 'dashboard':
+        navigate('/admin');
+        break;
+      case 'members':
+        navigate('/admin/members');
+        break;
+      case 'hosts':
+        navigate('/admin/hosts');
+        break;
+      case 'settings':
+        navigate('/admin/settings');
+        break;
+    }
+  };
 
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold">Administration</h1>
       
-      <Tabs defaultValue="dashboard">
+      <Tabs defaultValue={getActiveTab()} onValueChange={handleTabChange}>
         <TabsList>
           <TabsTrigger value="dashboard">Tableau de bord</TabsTrigger>
           <TabsTrigger value="members">Membres</TabsTrigger>

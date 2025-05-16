@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -26,6 +25,7 @@ import {
   Settings,
   LogOut,
   ShieldCheck,
+  UserCog,
 } from 'lucide-react';
 
 const DashboardSidebar: React.FC = () => {
@@ -47,6 +47,7 @@ const DashboardSidebar: React.FC = () => {
   };
 
   const isAdmin = profile?.role === 'admin';
+  const isHost = profile?.role === 'host';
 
   return (
     <Sidebar>
@@ -54,69 +55,100 @@ const DashboardSidebar: React.FC = () => {
         <Logo />
       </div>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Navigation</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <a href="/dashboard" data-active={isActive('/dashboard')}>
-                    <Home className="h-5 w-5" />
-                    <span>Tableau de bord</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <a href="/events" data-active={isActive('/events')}>
-                    <Calendar className="h-5 w-5" />
-                    <span>Événements</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <a href="/venues" data-active={isActive('/venues')}>
-                    <MapPin className="h-5 w-5" />
-                    <span>Lieux de rencontre</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <a href="/members" data-active={isActive('/members')}>
-                    <Users className="h-5 w-5" />
-                    <span>Annuaire</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <a href="/messages" data-active={isActive('/messages')}>
-                    <MessageSquare className="h-5 w-5" />
-                    <span>Messages</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <a href="/notifications" data-active={isActive('/notifications')}>
-                    <Bell className="h-5 w-5" />
-                    <span>Notifications</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <a href="/documents" data-active={isActive('/documents')}>
-                    <FileText className="h-5 w-5" />
-                    <span>Documents</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {isAdmin && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Administration</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <a href="/admin" data-active={isActive('/admin')}>
+                      <ShieldCheck className="h-5 w-5" />
+                      <span>Tableau de bord Admin</span>
+                    </a>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <a href="/admin/members" data-active={isActive('/admin/members')}>
+                      <Users className="h-5 w-5" />
+                      <span>Gestion des Membres</span>
+                    </a>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <a href="/admin/hosts" data-active={isActive('/admin/hosts')}>
+                      <UserCog className="h-5 w-5" />
+                      <span>Gestion des Hôtes</span>
+                    </a>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <a href="/admin/settings" data-active={isActive('/admin/settings')}>
+                      <Settings className="h-5 w-5" />
+                      <span>Paramètres Admin</span>
+                    </a>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
+        {isHost && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Espace Hôte</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <a href="/host/dashboard" data-active={isActive('/host/dashboard')}>
+                      <Home className="h-5 w-5" />
+                      <span>Tableau de bord Hôte</span>
+                    </a>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <a href="/host/venues" data-active={isActive('/host/venues')}>
+                      <MapPin className="h-5 w-5" />
+                      <span>Mes Lieux</span>
+                    </a>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <a href="/host/appointments" data-active={isActive('/host/appointments')}>
+                      <Calendar className="h-5 w-5" />
+                      <span>Mes Rendez-vous</span>
+                    </a>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
+        {/* Common Navigation Group - Keep this simple as main navigation will be in the top bar */}
+        {!isAdmin && !isHost && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <a href="/dashboard" data-active={isActive('/dashboard')}>
+                      <Home className="h-5 w-5" />
+                      <span>Tableau de bord</span>
+                    </a>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
 
         <SidebarGroup>
           <SidebarGroupLabel>Mon Compte</SidebarGroupLabel>
@@ -141,24 +173,6 @@ const DashboardSidebar: React.FC = () => {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-
-        {isAdmin && (
-          <SidebarGroup>
-            <SidebarGroupLabel>Administration</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <a href="/admin" data-active={isActive('/admin')}>
-                      <ShieldCheck className="h-5 w-5" />
-                      <span>Administration</span>
-                    </a>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
       </SidebarContent>
 
       <SidebarFooter>

@@ -31,12 +31,6 @@ import AppointmentDetailPage from "../pages/appointments/AppointmentDetailPage";
 import AppointmentNewPage from "../pages/appointments/AppointmentNewPage";
 import BreizhteamAIPage from "../pages/ai/BreizhteamAIPage";
 
-// Lazy loaded admin pages
-const AdminDashboard = lazy(() => import("../pages/admin/AdminDashboard"));
-const AdminMembers = lazy(() => import("../pages/admin/AdminMembers"));
-const AdminHosts = lazy(() => import("../pages/admin/AdminHosts"));
-const AdminSettings = lazy(() => import("../pages/admin/AdminSettings"));
-
 // Loading component for lazy loaded pages
 const PageLoader = () => (
   <div className="flex items-center justify-center h-full">
@@ -55,6 +49,8 @@ const AppRoutes = () => {
         <Route path="/venues" element={<VenuesPage />} />
         <Route path="/venues/:id" element={<VenueDetailPage />} />
         <Route path="/members" element={<MembersPage />} />
+        <Route path="/hosts" element={<HostsPage />} />
+        <Route path="/hosts/:id" element={<HostDetailPage />} />
       </Route>
 
       {/* Auth Routes */}
@@ -75,41 +71,12 @@ const AppRoutes = () => {
         <Route path="/ai" element={<BreizhteamAIPage />} />
       </Route>
 
-      {/* Admin Routes - Clear separation for admin interface */}
+      {/* Admin Routes - All share the same AdminPage component with tab navigation */}
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<AdminPage />} />
-        <Route 
-          path="dashboard" 
-          element={
-            <Suspense fallback={<PageLoader />}>
-              <AdminDashboard />
-            </Suspense>
-          } 
-        />
-        <Route 
-          path="members" 
-          element={
-            <Suspense fallback={<PageLoader />}>
-              <AdminMembers />
-            </Suspense>
-          } 
-        />
-        <Route 
-          path="hosts" 
-          element={
-            <Suspense fallback={<PageLoader />}>
-              <AdminHosts />
-            </Suspense>
-          } 
-        />
-        <Route 
-          path="settings" 
-          element={
-            <Suspense fallback={<PageLoader />}>
-              <AdminSettings />
-            </Suspense>
-          } 
-        />
+        <Route path="members" element={<AdminPage />} />
+        <Route path="hosts" element={<AdminPage />} />
+        <Route path="settings" element={<AdminPage />} />
       </Route>
 
       {/* Host Routes - New section for host-specific features */}
