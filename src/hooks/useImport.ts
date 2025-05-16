@@ -105,20 +105,20 @@ export const useImport = (onImportComplete: () => void): [ImportState, ImportAct
     try {
       console.log("Starting CSV import with file:", state.file.name);
       
-      const result = await importCsvMembers(
+      const importResult = await importCsvMembers(
         state.file,
         setProgress,
         addLog
       );
       
-      console.log("Import completed with results:", result);
+      console.log("Import completed with results:", importResult);
 
-      updateResults(result.success, result.errors);
+      updateResults(importResult.success, importResult.errors);
 
       toast({
         title: "Importation terminée",
-        description: `${result.success} membres importés avec succès, ${result.errors} erreurs.`,
-        variant: result.success > 0 ? "default" : "destructive",
+        description: `${importResult.success} membres importés avec succès, ${importResult.errors} erreurs.`,
+        variant: importResult.success > 0 ? "default" : "destructive",
       });
       
       onImportComplete();
@@ -131,9 +131,14 @@ export const useImport = (onImportComplete: () => void): [ImportState, ImportAct
         variant: "destructive",
       });
     } finally {
-      setState(prev => ({ ...prev, importing: false, progress: result.success > 0 ? 100 : 0 }));
+      setState(prev => ({ 
+        ...prev, 
+        importing: false, 
+        progress: prev.results.success > 0 ? 100 : 0 
+      }));
+      
       // Only reset the file input if there were successes
-      if (result.success > 0) {
+      if (state.results.success > 0) {
         setState(prev => ({ ...prev, file: null }));
         if (fileInputRef.current) {
           fileInputRef.current.value = '';
