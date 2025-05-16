@@ -21,6 +21,7 @@ export const getFieldMap = (): Record<string, string> => ({
   // Business info
   'entreprise': 'company',
   'domaine d\'activité': 'business_area',
+  'sphère professionnelle': 'professional_sphere',
   'sphère professionnelle (from sphère pro)': 'professional_sphere',
   // Location info
   'addresse': 'address',
@@ -44,16 +45,45 @@ export const getFieldMap = (): Record<string, string> => ({
 
 // Parse CSV content into structured data
 export const parseCsvContent = (csvContent: string): { headers: string[], rows: string[][] } => {
-  const rows = csvContent.split('\n');
-  const headers = rows[0].split(',').map(header => header.trim().toLowerCase().replace(/"/g, ''));
+  // Remove any BOM characters that might be present
+  const cleanedContent = csvContent.replace(/^\ufeff/, '');
+  
+  // Split into rows handling various newline formats
+  const rows = cleanedContent.split(/\r?\n/);
+  
+  // Get and clean headers
+  const headers = rows[0].split(',').map(header => 
+    header.trim().toLowerCase().replace(/"/g, '')
+  );
   
   // Process data rows
   const dataRows = rows.slice(1).map(row => {
     if (!row.trim()) return [];
     
-    // Split the row values, handling quoted values correctly
-    const values = row.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || [];
-    return values.map(val => val.replace(/^"|"$/g, '').trim());
+    // Improved CSV parsing that handles quoted values with commas inside
+    const values: string[] = [];
+    let currentValue = "";
+    let insideQuotes = false;
+    
+    for (let i = 0; i < row.length; i++) {
+      const char = row[i];
+      
+      if (char === '"') {
+        insideQuotes = !insideQuotes;
+      } else if (char === ',' && !insideQuotes) {
+        values.push(currentValue.replace(/^"|"$/g, '').trim());
+        currentValue = "";
+      } else {
+        currentValue += char;
+      }
+    }
+    
+    // Add the last value
+    if (currentValue) {
+      values.push(currentValue.replace(/^"|"$/g, '').trim());
+    }
+    
+    return values;
   }).filter(row => row.length > 0);
   
   return { headers, rows: dataRows };
@@ -63,17 +93,30 @@ export const parseCsvContent = (csvContent: string): { headers: string[], rows: 
 const sanitizeInput = (value: string): string => {
   if (!value) return '';
   
-  // Check if the value looks like a URL or phone number with excessive length
-  if (value.includes('http') || 
-      value.includes('v5.airtable') || 
-      value.length > 100 && (value.includes('+') || /^\+?\d+/.test(value))) {
+  // Check if the value looks like an Airtable URL
+  if (value.includes('v5.airtable') || 
+      value.includes('airtableusercontent.com') || 
+      value.includes('airtableusercontent') ||
+      value.includes('dl.airtable.com')) {
     return '';
   }
   
   // Remove any content in parentheses that looks like an airtable URL
-  return value.replace(/\(https:\/\/v5\.airtableusercontent\.com\/.*?\)/g, '')
+  let sanitized = value
+    .replace(/\(https:\/\/v5\.airtableusercontent\.com\/.*?\)/g, '')
     .replace(/https:\/\/v5\.airtableusercontent\.com\/.*?(?=,|$)/g, '')
+    .replace(/https:\/\/dl\.airtable\.com\/.*?(?=,|$)/g, '')
     .trim();
+  
+  // Fix common special character issues
+  sanitized = sanitized
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+  
+  return sanitized;
 };
 
 // Map CSV row data to database fields
@@ -87,7 +130,9 @@ export const mapRowToMember = (headers: string[], values: string[], fieldMap: Re
       if (values[index] && 
           values[index] !== 'NaN' && 
           values[index] !== 'nan' && 
-          values[index] !== 'None') {
+          values[index] !== 'None' && 
+          values[index] !== 'null' && 
+          values[index] !== 'NULL') {
         
         // Sanitize the value before adding it to the member object
         const sanitizedValue = sanitizeInput(values[index]);
@@ -140,9 +185,9 @@ export const processMember = async (
       return false;
     }
 
+    // Try to use email as full_name if missing
     if (!member.full_name) {
       addLog(`Ligne ${rowIndex}: Attention - Nom complet manquant pour ${member.email}`);
-      // Try to use email as full_name if missing
       member.full_name = member.email.split('@')[0];
     }
     
@@ -211,6 +256,9 @@ export const importCsvMembers = async (
     for (let i = 0; i < rows.length; i++) {
       const values = rows[i];
       if (values.length === 0) continue;
+      
+      // Log the raw values for debugging
+      console.log(`Row ${i + 1} raw values:`, values);
       
       const member = mapRowToMember(headers, values, fieldMap);
       

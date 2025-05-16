@@ -29,8 +29,13 @@ const FileUploadInput = forwardRef<HTMLInputElement, FileUploadInputProps>(
           <Info className="h-4 w-4" />
           <AlertTitle>Format attendu</AlertTitle>
           <AlertDescription>
-            <p>Le fichier CSV devrait contenir les colonnes telles que E-mail, Nom, Prénom, Entreprise, etc.</p>
-            <p className="mt-2 text-amber-600">Attention: Les données provenant directement d'Airtable peuvent contenir des URL et des données brutes incorrectes. Vérifiez vos données avant de les importer.</p>
+            <p>Le fichier CSV devrait contenir les colonnes d'Airtable telles que E-mail, Nom, Prénom, Entreprise, etc.</p>
+            <p className="mt-2 text-amber-600">Attention: Les données provenant directement d'Airtable peuvent contenir des données incorrectes. Pour une importation optimale:</p>
+            <ul className="list-disc pl-5 mt-1 space-y-1 text-amber-600">
+              <li>Utilisez l'option d'exportation CSV d'Airtable</li>
+              <li>Si vous rencontrez des erreurs, vérifiez le formatage du fichier</li>
+              <li>Assurez-vous que les e-mails sont uniques</li>
+            </ul>
           </AlertDescription>
         </Alert>
       </div>

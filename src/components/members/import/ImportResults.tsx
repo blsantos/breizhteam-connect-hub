@@ -24,21 +24,25 @@ const ImportResults: React.FC<ImportResultsProps> = ({
   if ((success === 0 && errors === 0) || importing) return null;
 
   return (
-    <Alert variant={errors > 0 ? "destructive" : "default"}>
-      {errors > 0 ? (
+    <Alert variant={errors > success ? "destructive" : "default"}>
+      {errors > success ? (
         <AlertTriangle className="h-4 w-4" />
       ) : (
         <CheckCircle className="h-4 w-4" />
       )}
       <AlertTitle>Résultat de l'importation</AlertTitle>
-      <AlertDescription>
-        {success} membres importés avec succès.
-        {errors > 0 && ` ${errors} erreurs rencontrées.`}
-        <ImportLogs 
-          logs={logs}
-          showLogs={showLogs}
-          toggleLogs={toggleLogs}
-        />
+      <AlertDescription className="space-y-2">
+        <p>
+          {success} membres importés avec succès.
+          {errors > 0 && ` ${errors} erreurs rencontrées.`}
+        </p>
+        {logs.length > 0 && (
+          <ImportLogs 
+            logs={logs}
+            showLogs={showLogs}
+            toggleLogs={toggleLogs}
+          />
+        )}
       </AlertDescription>
     </Alert>
   );
