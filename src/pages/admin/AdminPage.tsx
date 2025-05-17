@@ -1,8 +1,9 @@
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAdminData } from '@/hooks/useAdminData';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 // Import the tab components
 import AdminDashboardTab from '@/components/admin/AdminDashboardTab';
@@ -17,11 +18,17 @@ const AdminPage: React.FC = () => {
     loading, 
     updateUserRole, 
     updateMember,
-    deleteMember
+    deleteMember,
+    fetchUsers
   } = useAdminData();
   const location = useLocation();
   const navigate = useNavigate();
   
+  // Fetch users when component mounts
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
   // Determine active tab based on the current route
   const getActiveTab = () => {
     const path = location.pathname;
@@ -51,13 +58,21 @@ const AdminPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Administration</h1>
+      <div className="flex justify-between items-center">
+        <h1 className="text-3xl font-bold">Administration</h1>
+        <button 
+          onClick={fetchUsers} 
+          className="px-3 py-2 text-sm rounded-md bg-breizhteam-orange text-white hover:bg-opacity-90"
+        >
+          Actualiser les données
+        </button>
+      </div>
       
-      <Tabs defaultValue={getActiveTab()} onValueChange={handleTabChange}>
-        <TabsList>
+      <Tabs defaultValue={getActiveTab()} onValueChange={handleTabChange} value={getActiveTab()}>
+        <TabsList className="mb-4">
           <TabsTrigger value="dashboard">Tableau de bord</TabsTrigger>
-          <TabsTrigger value="members">Membres</TabsTrigger>
-          <TabsTrigger value="hosts">Hôtes</TabsTrigger>
+          <TabsTrigger value="members">Membres ({members.length})</TabsTrigger>
+          <TabsTrigger value="hosts">Hôtes ({hosts.length})</TabsTrigger>
           <TabsTrigger value="settings">Paramètres</TabsTrigger>
         </TabsList>
         
