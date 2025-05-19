@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertTriangle, CheckCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle, Info } from 'lucide-react';
 import ImportLogs from './ImportLogs';
 
 interface ImportResultsProps {
@@ -23,13 +23,21 @@ const ImportResults: React.FC<ImportResultsProps> = ({
 }) => {
   if ((success === 0 && errors === 0) || importing) return null;
 
+  const getVariant = () => {
+    if (errors > 0 && success === 0) return "destructive";
+    if (errors > 0 && success > 0) return "warning";
+    return "default";
+  };
+
+  const getIcon = () => {
+    if (errors > 0 && success === 0) return <AlertTriangle className="h-4 w-4" />;
+    if (errors > 0 && success > 0) return <Info className="h-4 w-4" />;
+    return <CheckCircle className="h-4 w-4" />;
+  };
+
   return (
-    <Alert variant={errors > success ? "destructive" : "default"}>
-      {errors > success ? (
-        <AlertTriangle className="h-4 w-4" />
-      ) : (
-        <CheckCircle className="h-4 w-4" />
-      )}
+    <Alert variant={getVariant()}>
+      {getIcon()}
       <AlertTitle>Résultat de l'importation</AlertTitle>
       <AlertDescription className="space-y-2">
         <p>

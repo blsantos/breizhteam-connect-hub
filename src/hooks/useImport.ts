@@ -22,6 +22,7 @@ interface ImportActions {
   handleImport: () => Promise<void>;
   addLog: (message: string) => void;
   fileInputRef: React.RefObject<HTMLInputElement>;
+  resetImport: () => void;
 }
 
 export const useImport = (onImportComplete: () => void): [ImportState, ImportActions] => {
@@ -81,6 +82,25 @@ export const useImport = (onImportComplete: () => void): [ImportState, ImportAct
         errors
       }
     }));
+  };
+
+  const resetImport = () => {
+    setState({
+      file: null,
+      importing: false,
+      progress: 0,
+      results: { 
+        success: 0, 
+        errors: 0,
+        logs: [] 
+      },
+      error: null,
+      showLogs: false
+    });
+    
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   const handleImport = async () => {
@@ -154,7 +174,8 @@ export const useImport = (onImportComplete: () => void): [ImportState, ImportAct
       toggleLogs,
       handleImport,
       addLog,
-      fileInputRef
+      fileInputRef,
+      resetImport
     }
   ];
 };

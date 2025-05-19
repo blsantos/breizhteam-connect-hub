@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { Upload } from 'lucide-react';
+import { Upload, RotateCcw } from 'lucide-react';
 import { useImport } from '@/hooks/useImport';
 import FileUploadInput from './import/FileUploadInput';
 import ImportProgress from './import/ImportProgress';
@@ -15,7 +15,7 @@ interface MembersImportProps {
 const MembersImport: React.FC<MembersImportProps> = ({ onImportComplete }) => {
   const [
     { file, importing, progress, results, error, showLogs },
-    { handleFileChange, toggleLogs, handleImport, fileInputRef }
+    { handleFileChange, toggleLogs, handleImport, fileInputRef, resetImport }
   ] = useImport(onImportComplete);
 
   return (
@@ -41,14 +41,27 @@ const MembersImport: React.FC<MembersImportProps> = ({ onImportComplete }) => {
         importing={importing}
       />
 
-      <Button
-        onClick={handleImport}
-        disabled={importing || !file}
-        className="mt-4"
-      >
-        <Upload className="mr-2 h-4 w-4" />
-        {importing ? "Importation en cours..." : "Importer"}
-      </Button>
+      <div className="flex space-x-3">
+        <Button
+          onClick={handleImport}
+          disabled={importing || !file}
+          className="mt-4"
+        >
+          <Upload className="mr-2 h-4 w-4" />
+          {importing ? "Importation en cours..." : "Importer"}
+        </Button>
+
+        {(results.success > 0 || results.errors > 0) && (
+          <Button
+            onClick={resetImport}
+            variant="outline"
+            className="mt-4"
+          >
+            <RotateCcw className="mr-2 h-4 w-4" />
+            Réinitialiser
+          </Button>
+        )}
+      </div>
     </div>
   );
 };

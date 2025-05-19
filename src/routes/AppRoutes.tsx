@@ -21,6 +21,8 @@ import VenuesPage from "../pages/venues/VenuesPage";
 import VenueDetailPage from "../pages/venues/VenueDetailPage";
 import DashboardPage from "../pages/dashboard/DashboardPage";
 import AdminPage from "../pages/admin/AdminPage";
+import AdminMembers from "../pages/admin/AdminMembers";
+import AdminImport from "../pages/admin/AdminImport"; 
 import NotFound from "../pages/NotFound";
 import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
 import ResetPasswordPage from "../pages/auth/ResetPasswordPage";
@@ -71,12 +73,13 @@ const AppRoutes = () => {
         <Route path="/ai" element={<BreizhteamAIPage />} />
       </Route>
 
-      {/* Admin Routes - All share the same AdminPage component with tab navigation */}
+      {/* Admin Routes */}
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<AdminPage />} />
-        <Route path="members" element={<AdminPage />} />
+        <Route path="members" element={<AdminMembers />} />
         <Route path="hosts" element={<AdminPage />} />
         <Route path="settings" element={<AdminPage />} />
+        <Route path="import" element={<AdminImport />} />
       </Route>
 
       {/* Host Routes - New section for host-specific features */}

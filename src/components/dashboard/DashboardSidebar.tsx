@@ -26,6 +26,7 @@ import {
   LogOut,
   ShieldCheck,
   UserCog,
+  Import,
 } from 'lucide-react';
 
 const DashboardSidebar: React.FC = () => {
@@ -61,35 +62,48 @@ const DashboardSidebar: React.FC = () => {
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <a href="/admin" data-active={isActive('/admin')}>
-                      <ShieldCheck className="h-5 w-5" />
-                      <span>Tableau de bord Admin</span>
-                    </a>
+                  <SidebarMenuButton
+                    onClick={() => navigate('/admin')}
+                    data-active={isActive('/admin')}
+                  >
+                    <ShieldCheck className="h-5 w-5" />
+                    <span>Tableau de bord Admin</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <a href="/admin/members" data-active={isActive('/admin/members')}>
-                      <Users className="h-5 w-5" />
-                      <span>Gestion des Membres</span>
-                    </a>
+                  <SidebarMenuButton 
+                    onClick={() => navigate('/admin/members')}
+                    data-active={isActive('/admin/members')}
+                  >
+                    <Users className="h-5 w-5" />
+                    <span>Gestion des Membres</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <a href="/admin/hosts" data-active={isActive('/admin/hosts')}>
-                      <UserCog className="h-5 w-5" />
-                      <span>Gestion des Hôtes</span>
-                    </a>
+                  <SidebarMenuButton 
+                    onClick={() => navigate('/admin/hosts')}
+                    data-active={isActive('/admin/hosts')}
+                  >
+                    <UserCog className="h-5 w-5" />
+                    <span>Gestion des Hôtes</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <a href="/admin/settings" data-active={isActive('/admin/settings')}>
-                      <Settings className="h-5 w-5" />
-                      <span>Paramètres Admin</span>
-                    </a>
+                  <SidebarMenuButton 
+                    onClick={() => navigate('/admin/settings')}
+                    data-active={isActive('/admin/settings')}
+                  >
+                    <Settings className="h-5 w-5" />
+                    <span>Paramètres Admin</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton 
+                    onClick={() => navigate('/admin/import')}
+                    data-active={isActive('/admin/import')}
+                  >
+                    <Import className="h-5 w-5" />
+                    <span>Importation de Membres</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
@@ -103,27 +117,30 @@ const DashboardSidebar: React.FC = () => {
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <a href="/host/dashboard" data-active={isActive('/host/dashboard')}>
-                      <Home className="h-5 w-5" />
-                      <span>Tableau de bord Hôte</span>
-                    </a>
+                  <SidebarMenuButton 
+                    onClick={() => navigate('/host/dashboard')}
+                    data-active={isActive('/host/dashboard')}
+                  >
+                    <Home className="h-5 w-5" />
+                    <span>Tableau de bord Hôte</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <a href="/host/venues" data-active={isActive('/host/venues')}>
-                      <MapPin className="h-5 w-5" />
-                      <span>Mes Lieux</span>
-                    </a>
+                  <SidebarMenuButton 
+                    onClick={() => navigate('/host/venues')}
+                    data-active={isActive('/host/venues')}
+                  >
+                    <MapPin className="h-5 w-5" />
+                    <span>Mes Lieux</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <a href="/host/appointments" data-active={isActive('/host/appointments')}>
-                      <Calendar className="h-5 w-5" />
-                      <span>Mes Rendez-vous</span>
-                    </a>
+                  <SidebarMenuButton 
+                    onClick={() => navigate('/host/appointments')}
+                    data-active={isActive('/host/appointments')}
+                  >
+                    <Calendar className="h-5 w-5" />
+                    <span>Mes Rendez-vous</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
@@ -138,11 +155,12 @@ const DashboardSidebar: React.FC = () => {
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <a href="/dashboard" data-active={isActive('/dashboard')}>
-                      <Home className="h-5 w-5" />
-                      <span>Tableau de bord</span>
-                    </a>
+                  <SidebarMenuButton 
+                    onClick={() => navigate('/dashboard')}
+                    data-active={isActive('/dashboard')}
+                  >
+                    <Home className="h-5 w-5" />
+                    <span>Tableau de bord</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
@@ -155,19 +173,21 @@ const DashboardSidebar: React.FC = () => {
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <a href="/profile" data-active={isActive('/profile')}>
-                    <User className="h-5 w-5" />
-                    <span>Profil</span>
-                  </a>
+                <SidebarMenuButton 
+                  onClick={() => navigate('/profile')}
+                  data-active={isActive('/profile')}
+                >
+                  <User className="h-5 w-5" />
+                  <span>Profil</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <a href="/settings" data-active={isActive('/settings')}>
-                    <Settings className="h-5 w-5" />
-                    <span>Paramètres</span>
-                  </a>
+                <SidebarMenuButton 
+                  onClick={() => navigate('/settings')}
+                  data-active={isActive('/settings')}
+                >
+                  <Settings className="h-5 w-5" />
+                  <span>Paramètres</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
