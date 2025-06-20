@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/components/ui/use-toast';
@@ -65,7 +64,7 @@ export const useAdminMembersData = () => {
       
       if (membersError) throw membersError;
       
-      // Combine both datasets
+      // Start with profiles data
       const allMembers = [...(profilesData || [])];
       
       // Add imported members that don't have corresponding profiles
@@ -75,13 +74,31 @@ export const useAdminMembersData = () => {
         );
         
         if (!existingProfile) {
-          // Create a new object with the imported_only flag
-          const importedMember = {
-            ...member,
-            imported_only: true,
-            role: 'member'
+          // Create a normalized member object matching the profiles structure
+          const normalizedMember = {
+            id: member.id,
+            full_name: member.full_name,
+            company: member.company,
+            phone: member.phone,
+            business_area: member.business_area,
+            address: null, // members table doesn't have address
+            bio: member.bio,
+            website: member.website,
+            avatar_url: member.profile_image_url, // map profile_image_url to avatar_url
+            status: member.status,
+            role: 'member',
+            created_at: member.created_at,
+            updated_at: member.updated_at,
+            // Additional fields from members table
+            email: member.email,
+            position: member.position,
+            linkedin_url: member.linkedin_url,
+            twitter_url: member.twitter_url,
+            facebook_url: member.facebook_url,
+            instagram_url: member.instagram_url,
+            imported_only: true
           };
-          allMembers.push(importedMember);
+          allMembers.push(normalizedMember);
         }
       });
       
