@@ -138,6 +138,71 @@ export type Database = {
         }
         Relationships: []
       }
+      venues: {
+        Row: {
+          address: string
+          amenities: string[] | null
+          capacity: number | null
+          city: string
+          created_at: string
+          description: string | null
+          email: string | null
+          host_id: string | null
+          id: string
+          image_url: string | null
+          name: string
+          phone: string | null
+          postal_code: string | null
+          status: string | null
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          address: string
+          amenities?: string[] | null
+          capacity?: number | null
+          city: string
+          created_at?: string
+          description?: string | null
+          email?: string | null
+          host_id?: string | null
+          id?: string
+          image_url?: string | null
+          name: string
+          phone?: string | null
+          postal_code?: string | null
+          status?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          address?: string
+          amenities?: string[] | null
+          capacity?: number | null
+          city?: string
+          created_at?: string
+          description?: string | null
+          email?: string | null
+          host_id?: string | null
+          id?: string
+          image_url?: string | null
+          name?: string
+          phone?: string | null
+          postal_code?: string | null
+          status?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "venues_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

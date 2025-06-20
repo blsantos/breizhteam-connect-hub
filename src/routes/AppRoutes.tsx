@@ -19,6 +19,7 @@ import EventsPage from "../pages/events/EventsPage";
 import EventDetailPage from "../pages/events/EventDetailPage";
 import VenuesPage from "../pages/venues/VenuesPage";
 import VenueDetailPage from "../pages/venues/VenueDetailPage";
+import VenueFormPage from "../pages/venues/VenueFormPage";
 import DashboardPage from "../pages/dashboard/DashboardPage";
 import AdminPage from "../pages/admin/AdminPage";
 import AdminMembers from "../pages/admin/AdminMembers";
@@ -71,6 +72,8 @@ const AppRoutes = () => {
         <Route path="/appointments/:id" element={<AppointmentDetailPage />} />
         <Route path="/appointments/new" element={<AppointmentNewPage />} />
         <Route path="/ai" element={<BreizhteamAIPage />} />
+        <Route path="/venues/new" element={<VenueFormPage />} />
+        <Route path="/venues/:id/edit" element={<VenueFormPage />} />
       </Route>
 
       {/* Admin Routes */}
