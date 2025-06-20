@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/components/ui/use-toast';
@@ -21,7 +22,6 @@ export const useAdminMembersData = () => {
         .select(`
           id,
           full_name,
-          email,
           company,
           phone,
           business_area,
@@ -71,15 +71,17 @@ export const useAdminMembersData = () => {
       // Add imported members that don't have corresponding profiles
       membersData?.forEach(member => {
         const existingProfile = profilesData?.find(
-          profile => profile.email === member.email || profile.id === member.user_id
+          profile => profile.id === member.user_id
         );
         
         if (!existingProfile) {
-          allMembers.push({
+          // Create a new object with the imported_only flag
+          const importedMember = {
             ...member,
             imported_only: true,
             role: 'member'
-          });
+          };
+          allMembers.push(importedMember);
         }
       });
       
