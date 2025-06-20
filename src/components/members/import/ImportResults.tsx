@@ -21,9 +21,12 @@ const ImportResults: React.FC<ImportResultsProps> = ({
   toggleLogs,
   importing
 }) => {
-  if ((success === 0 && errors === 0) || importing) return null;
+  // Ne pas afficher si pas de résultats ou si importation en cours
+  if ((success === 0 && errors === 0) || importing) {
+    return null;
+  }
 
-  const getVariant = () => {
+  const getVariant = (): "default" | "destructive" | "warning" => {
     if (errors > 0 && success === 0) return "destructive";
     if (errors > 0 && success > 0) return "warning";
     return "default";
@@ -35,15 +38,30 @@ const ImportResults: React.FC<ImportResultsProps> = ({
     return <CheckCircle className="h-4 w-4" />;
   };
 
+  const getTitle = () => {
+    if (errors > 0 && success === 0) return "Échec de l'importation";
+    if (errors > 0 && success > 0) return "Importation partielle";
+    return "Importation réussie";
+  };
+
   return (
     <Alert variant={getVariant()}>
       {getIcon()}
-      <AlertTitle>Résultat de l'importation</AlertTitle>
+      <AlertTitle>{getTitle()}</AlertTitle>
       <AlertDescription className="space-y-2">
-        <p>
-          {success} membres importés avec succès.
-          {errors > 0 && ` ${errors} erreurs rencontrées.`}
-        </p>
+        <div>
+          {success > 0 && (
+            <p className="text-green-600 font-medium">
+              ✓ {success} membre{success > 1 ? 's' : ''} importé{success > 1 ? 's' : ''} avec succès
+            </p>
+          )}
+          {errors > 0 && (
+            <p className="text-red-600 font-medium">
+              ✗ {errors} erreur{errors > 1 ? 's' : ''} rencontrée{errors > 1 ? 's' : ''}
+            </p>
+          )}
+        </div>
+        
         {logs.length > 0 && (
           <ImportLogs 
             logs={logs}

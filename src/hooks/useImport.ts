@@ -1,6 +1,6 @@
 
 import { useState, useRef } from 'react';
-import { toast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { importCsvMembers } from '@/utils/csvImportUtils';
 
 interface ImportState {
@@ -42,10 +42,11 @@ export const useImport = (onImportComplete: () => void): [ImportState, ImportAct
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
+    const file = e.target.files?.[0];
+    if (file) {
       setState(prev => ({
         ...prev,
-        file: e.target.files![0],
+        file,
         error: null,
         results: { success: 0, errors: 0, logs: [] }
       }));
@@ -109,7 +110,7 @@ export const useImport = (onImportComplete: () => void): [ImportState, ImportAct
       return;
     }
 
-    if (!state.file.name.endsWith('.csv')) {
+    if (!state.file.name.toLowerCase().endsWith('.csv')) {
       setState(prev => ({ ...prev, error: "Le fichier doit être au format CSV" }));
       return;
     }
@@ -135,35 +136,26 @@ export const useImport = (onImportComplete: () => void): [ImportState, ImportAct
 
       updateResults(importResult.success, importResult.errors);
 
-      toast({
-        title: "Importation terminée",
-        description: `${importResult.success} membres importés avec succès, ${importResult.errors} erreurs.`,
-        variant: importResult.success > 0 ? "default" : "destructive",
-      });
+      if (importResult.success > 0) {
+        toast.success(`${importResult.success} membres importés avec succès`);
+      }
+      
+      if (importResult.errors > 0) {
+        toast.error(`${importResult.errors} erreurs rencontrées lors de l'importation`);
+      }
       
       onImportComplete();
     } catch (err: any) {
       console.error("Import error:", err);
-      setState(prev => ({ ...prev, error: `Erreur lors de l'importation: ${err.message}` }));
-      toast({
-        title: "Erreur d'importation",
-        description: err.message,
-        variant: "destructive",
-      });
+      const errorMessage = err.message || "Erreur inconnue lors de l'importation";
+      setState(prev => ({ ...prev, error: errorMessage }));
+      toast.error(errorMessage);
     } finally {
       setState(prev => ({ 
         ...prev, 
         importing: false, 
         progress: prev.results.success > 0 ? 100 : 0 
       }));
-      
-      // Only reset the file input if there were successes
-      if (state.results.success > 0) {
-        setState(prev => ({ ...prev, file: null }));
-        if (fileInputRef.current) {
-          fileInputRef.current.value = '';
-        }
-      }
     }
   };
 

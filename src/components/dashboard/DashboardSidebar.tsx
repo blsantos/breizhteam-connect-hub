@@ -1,209 +1,99 @@
+
 import React from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '@/contexts/AuthContext';
-import Logo from '@/components/shared/Logo';
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarFooter,
-} from '@/components/ui/sidebar';
-import {
-  Home,
-  Users,
-  Calendar,
-  MapPin,
-  User,
-  MessageSquare,
-  Bell,
-  FileText,
-  Settings,
-  LogOut,
-  ShieldCheck,
-  UserCog,
-  Import,
+import { Link, useLocation } from 'react-router-dom';
+import { 
+  Home, 
+  Users, 
+  Calendar, 
+  MapPin, 
+  UserPlus, 
+  Settings, 
+  BarChart3,
+  Upload,
+  Bot
 } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { 
+  Sidebar, 
+  SidebarContent, 
+  SidebarGroup, 
+  SidebarGroupContent, 
+  SidebarGroupLabel, 
+  SidebarMenu, 
+  SidebarMenuButton, 
+  SidebarMenuItem,
+  SidebarHeader 
+} from '@/components/ui/sidebar';
+import Logo from '@/components/shared/Logo';
 
 const DashboardSidebar: React.FC = () => {
-  const { user, profile, signOut } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
-
-  const isActive = (path: string) => {
-    return location.pathname === path;
-  };
-
-  const handleSignOut = async () => {
-    try {
-      await signOut();
-      navigate('/');
-    } catch (error) {
-      console.error('Error signing out:', error);
-    }
-  };
-
+  const { profile } = useAuth();
   const isAdmin = profile?.role === 'admin';
   const isHost = profile?.role === 'host';
 
+  const memberMenuItems = [
+    { title: 'Tableau de bord', url: '/dashboard', icon: Home },
+    { title: 'Mon profil', url: '/profile', icon: UserPlus },
+    { title: 'Membres', url: '/members', icon: Users },
+    { title: 'Événements', url: '/events', icon: Calendar },
+    { title: 'Lieux', url: '/venues', icon: MapPin },
+    { title: 'Rendez-vous', url: '/appointments', icon: Calendar },
+    { title: 'BreizhteamAI', url: '/ai', icon: Bot },
+  ];
+
+  const adminMenuItems = [
+    { title: 'Tableau de bord', url: '/admin', icon: BarChart3 },
+    { title: 'Gestion membres', url: '/admin/members', icon: Users },
+    { title: 'Import membres', url: '/admin/import', icon: Upload },
+    { title: 'Paramètres', url: '/admin/settings', icon: Settings },
+  ];
+
+  const hostMenuItems = [
+    { title: 'Tableau de bord', url: '/host/dashboard', icon: Home },
+    { title: 'Mes lieux', url: '/host/venues', icon: MapPin },
+    { title: 'Rendez-vous', url: '/host/appointments', icon: Calendar },
+  ];
+
+  const getMenuItems = () => {
+    if (isAdmin) return adminMenuItems;
+    if (isHost) return hostMenuItems;
+    return memberMenuItems;
+  };
+
+  const isActive = (url: string) => {
+    if (url === '/dashboard' || url === '/admin' || url === '/host/dashboard') {
+      return location.pathname === url;
+    }
+    return location.pathname.startsWith(url);
+  };
+
   return (
     <Sidebar>
-      <div className="p-4">
-        <Logo />
-      </div>
+      <SidebarHeader className="p-4">
+        <Logo size="medium" />
+      </SidebarHeader>
       <SidebarContent>
-        {isAdmin && (
-          <SidebarGroup>
-            <SidebarGroupLabel>Administration</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    onClick={() => navigate('/admin')}
-                    data-active={isActive('/admin')}
-                  >
-                    <ShieldCheck className="h-5 w-5" />
-                    <span>Tableau de bord Admin</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton 
-                    onClick={() => navigate('/admin/members')}
-                    data-active={isActive('/admin/members')}
-                  >
-                    <Users className="h-5 w-5" />
-                    <span>Gestion des Membres</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton 
-                    onClick={() => navigate('/admin/hosts')}
-                    data-active={isActive('/admin/hosts')}
-                  >
-                    <UserCog className="h-5 w-5" />
-                    <span>Gestion des Hôtes</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton 
-                    onClick={() => navigate('/admin/settings')}
-                    data-active={isActive('/admin/settings')}
-                  >
-                    <Settings className="h-5 w-5" />
-                    <span>Paramètres Admin</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton 
-                    onClick={() => navigate('/admin/import')}
-                    data-active={isActive('/admin/import')}
-                  >
-                    <Import className="h-5 w-5" />
-                    <span>Importation de Membres</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
-
-        {isHost && (
-          <SidebarGroup>
-            <SidebarGroupLabel>Espace Hôte</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton 
-                    onClick={() => navigate('/host/dashboard')}
-                    data-active={isActive('/host/dashboard')}
-                  >
-                    <Home className="h-5 w-5" />
-                    <span>Tableau de bord Hôte</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton 
-                    onClick={() => navigate('/host/venues')}
-                    data-active={isActive('/host/venues')}
-                  >
-                    <MapPin className="h-5 w-5" />
-                    <span>Mes Lieux</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton 
-                    onClick={() => navigate('/host/appointments')}
-                    data-active={isActive('/host/appointments')}
-                  >
-                    <Calendar className="h-5 w-5" />
-                    <span>Mes Rendez-vous</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
-
-        {/* Common Navigation Group - Keep this simple as main navigation will be in the top bar */}
-        {!isAdmin && !isHost && (
-          <SidebarGroup>
-            <SidebarGroupLabel>Navigation</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton 
-                    onClick={() => navigate('/dashboard')}
-                    data-active={isActive('/dashboard')}
-                  >
-                    <Home className="h-5 w-5" />
-                    <span>Tableau de bord</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
-
         <SidebarGroup>
-          <SidebarGroupLabel>Mon Compte</SidebarGroupLabel>
+          <SidebarGroupLabel>
+            {isAdmin ? 'Administration' : isHost ? 'Espace Hôte' : 'Navigation'}
+          </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton 
-                  onClick={() => navigate('/profile')}
-                  data-active={isActive('/profile')}
-                >
-                  <User className="h-5 w-5" />
-                  <span>Profil</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton 
-                  onClick={() => navigate('/settings')}
-                  data-active={isActive('/settings')}
-                >
-                  <Settings className="h-5 w-5" />
-                  <span>Paramètres</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+              {getMenuItems().map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild isActive={isActive(item.url)}>
+                    <Link to={item.url} className="flex items-center gap-2">
+                      <item.icon className="h-4 w-4" />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-
-      <SidebarFooter>
-        <button
-          onClick={handleSignOut}
-          className="flex items-center px-4 py-2 text-sm w-full text-gray-600 hover:text-breizhteam-orange"
-        >
-          <LogOut className="h-5 w-5 mr-2" />
-          <span>Déconnexion</span>
-        </button>
-      </SidebarFooter>
     </Sidebar>
   );
 };
