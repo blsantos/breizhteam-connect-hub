@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -19,37 +18,15 @@ import {
   DialogClose
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
-
-// Mock hosts data
-const mockHosts = [
-  {
-    id: 1,
-    name: "Café des Entrepreneurs",
-    city: "Rennes",
-    address: "12 rue de la Paix, 35000 Rennes"
-  },
-  {
-    id: 2,
-    name: "Digital Square",
-    city: "Saint-Malo",
-    address: "45 Boulevard de la Liberté, 35400 Saint-Malo"
-  },
-  {
-    id: 3,
-    name: "Le Comptoir des Entrepreneurs",
-    city: "Quimper",
-    address: "8 Place de la Résistance, 29000 Quimper"
-  },
-  {
-    id: 4,
-    name: "Tech Hub Bretagne",
-    city: "Lorient",
-    address: "23 Avenue de la Mer, 56100 Lorient"
-  }
-];
+import { useVenues, useCreateVenue } from '@/hooks/useVenues';
+import { useAuth } from '@/contexts/AuthContext';
 
 const AppointmentNewPage = () => {
   const navigate = useNavigate();
+  const { profile } = useAuth();
+  const { data: venues, isLoading: venuesLoading } = useVenues();
+  const createVenue = useCreateVenue();
+  
   const [formData, setFormData] = useState({
     title: '',
     date: '',
@@ -66,7 +43,12 @@ const AppointmentNewPage = () => {
   const [newHostData, setNewHostData] = useState({
     name: '',
     address: '',
-    city: ''
+    city: '',
+    description: '',
+    phone: '',
+    email: '',
+    website: '',
+    capacity: ''
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -82,21 +64,44 @@ const AppointmentNewPage = () => {
     setSearchTerm(e.target.value);
   };
 
-  const handleNewHostChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleNewHostChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setNewHostData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleAddNewHost = () => {
-    // In a real app, you would add to the database here
-    toast.success("Nouvel hôte ajouté avec succès");
-    setIsHostDialogOpen(false);
-    // Reset the form
-    setNewHostData({
-      name: '',
-      address: '',
-      city: ''
-    });
+  const handleAddNewHost = async () => {
+    try {
+      const newVenue = await createVenue.mutateAsync({
+        name: newHostData.name,
+        address: newHostData.address,
+        city: newHostData.city,
+        description: newHostData.description,
+        phone: newHostData.phone,
+        email: newHostData.email,
+        website: newHostData.website,
+        capacity: newHostData.capacity ? parseInt(newHostData.capacity) : undefined,
+        host_id: profile?.id,
+        status: profile?.role === 'admin' ? 'active' : 'pending'
+      });
+      
+      // Sélectionner automatiquement le nouveau lieu créé
+      setFormData(prev => ({ ...prev, host: newVenue.id }));
+      setIsHostDialogOpen(false);
+      
+      // Reset the form
+      setNewHostData({
+        name: '',
+        address: '',
+        city: '',
+        description: '',
+        phone: '',
+        email: '',
+        website: '',
+        capacity: ''
+      });
+    } catch (error) {
+      console.error('Error creating venue:', error);
+    }
   };
 
   const handleCreateAppointment = (e: React.FormEvent) => {
@@ -113,11 +118,15 @@ const AppointmentNewPage = () => {
     }
   };
 
-  // Filter hosts based on search
-  const filteredHosts = mockHosts.filter(host => 
-    host.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    host.city.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Filter venues based on search
+  const filteredVenues = venues?.filter(venue => 
+    venue.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    venue.city.toLowerCase().includes(searchTerm.toLowerCase())
+  ) || [];
+
+  const selectedVenue = venues?.find(venue => venue.id === formData.host);
+
+  const canCreateVenue = profile?.role === 'admin' || profile?.role === 'host';
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -189,97 +198,166 @@ const AppointmentNewPage = () => {
                         <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                         <Input
                           id="host-search"
-                          placeholder="Rechercher un hôte..."
+                          placeholder="Rechercher un lieu..."
                           value={searchTerm}
                           onChange={handleHostSearch}
                           className="pl-8"
                         />
                       </div>
-                      <Dialog open={isHostDialogOpen} onOpenChange={setIsHostDialogOpen}>
-                        <DialogTrigger asChild>
-                          <Button variant="outline" size="icon" className="shrink-0">
-                            <Plus className="h-4 w-4" />
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                          <DialogHeader>
-                            <DialogTitle>Ajouter un nouvel hôte</DialogTitle>
-                            <DialogDescription>
-                              Complétez les informations pour ajouter un nouvel établissement hôte.
-                            </DialogDescription>
-                          </DialogHeader>
-                          <div className="space-y-4 py-4">
-                            <div className="space-y-2">
-                              <Label htmlFor="new-host-name">Nom de l'établissement</Label>
-                              <Input
-                                id="new-host-name"
-                                name="name"
-                                value={newHostData.name}
-                                onChange={handleNewHostChange}
-                                required
-                              />
+                      {canCreateVenue && (
+                        <Dialog open={isHostDialogOpen} onOpenChange={setIsHostDialogOpen}>
+                          <DialogTrigger asChild>
+                            <Button variant="outline" size="icon" className="shrink-0">
+                              <Plus className="h-4 w-4" />
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
+                            <DialogHeader>
+                              <DialogTitle>Ajouter un nouveau lieu</DialogTitle>
+                              <DialogDescription>
+                                Complétez les informations pour ajouter un nouvel établissement hôte.
+                              </DialogDescription>
+                            </DialogHeader>
+                            <div className="space-y-4 py-4">
+                              <div className="space-y-2">
+                                <Label htmlFor="new-host-name">Nom de l'établissement *</Label>
+                                <Input
+                                  id="new-host-name"
+                                  name="name"
+                                  value={newHostData.name}
+                                  onChange={handleNewHostChange}
+                                  required
+                                />
+                              </div>
+                              <div className="space-y-2">
+                                <Label htmlFor="new-host-address">Adresse *</Label>
+                                <Input
+                                  id="new-host-address"
+                                  name="address"
+                                  value={newHostData.address}
+                                  onChange={handleNewHostChange}
+                                  required
+                                />
+                              </div>
+                              <div className="space-y-2">
+                                <Label htmlFor="new-host-city">Ville *</Label>
+                                <Input
+                                  id="new-host-city"
+                                  name="city"
+                                  value={newHostData.city}
+                                  onChange={handleNewHostChange}
+                                  required
+                                />
+                              </div>
+                              <div className="space-y-2">
+                                <Label htmlFor="new-host-description">Description</Label>
+                                <Textarea
+                                  id="new-host-description"
+                                  name="description"
+                                  value={newHostData.description}
+                                  onChange={handleNewHostChange}
+                                  rows={2}
+                                />
+                              </div>
+                              <div className="space-y-2">
+                                <Label htmlFor="new-host-phone">Téléphone</Label>
+                                <Input
+                                  id="new-host-phone"
+                                  name="phone"
+                                  value={newHostData.phone}
+                                  onChange={handleNewHostChange}
+                                />
+                              </div>
+                              <div className="space-y-2">
+                                <Label htmlFor="new-host-email">Email</Label>
+                                <Input
+                                  id="new-host-email"
+                                  name="email"
+                                  type="email"
+                                  value={newHostData.email}
+                                  onChange={handleNewHostChange}
+                                />
+                              </div>
+                              <div className="space-y-2">
+                                <Label htmlFor="new-host-website">Site web</Label>
+                                <Input
+                                  id="new-host-website"
+                                  name="website"
+                                  value={newHostData.website}
+                                  onChange={handleNewHostChange}
+                                />
+                              </div>
+                              <div className="space-y-2">
+                                <Label htmlFor="new-host-capacity">Capacité</Label>
+                                <Input
+                                  id="new-host-capacity"
+                                  name="capacity"
+                                  type="number"
+                                  value={newHostData.capacity}
+                                  onChange={handleNewHostChange}
+                                />
+                              </div>
                             </div>
-                            <div className="space-y-2">
-                              <Label htmlFor="new-host-address">Adresse</Label>
-                              <Input
-                                id="new-host-address"
-                                name="address"
-                                value={newHostData.address}
-                                onChange={handleNewHostChange}
-                                required
-                              />
-                            </div>
-                            <div className="space-y-2">
-                              <Label htmlFor="new-host-city">Ville</Label>
-                              <Input
-                                id="new-host-city"
-                                name="city"
-                                value={newHostData.city}
-                                onChange={handleNewHostChange}
-                                required
-                              />
-                            </div>
-                          </div>
-                          <DialogFooter>
-                            <DialogClose asChild>
-                              <Button variant="outline">Annuler</Button>
-                            </DialogClose>
-                            <Button onClick={handleAddNewHost}>Ajouter</Button>
-                          </DialogFooter>
-                        </DialogContent>
-                      </Dialog>
+                            <DialogFooter>
+                              <DialogClose asChild>
+                                <Button variant="outline">Annuler</Button>
+                              </DialogClose>
+                              <Button 
+                                onClick={handleAddNewHost}
+                                disabled={createVenue.isPending || !newHostData.name || !newHostData.address || !newHostData.city}
+                              >
+                                {createVenue.isPending ? "Ajout..." : "Ajouter"}
+                              </Button>
+                            </DialogFooter>
+                          </DialogContent>
+                        </Dialog>
+                      )}
                     </div>
                     
-                    {filteredHosts.length > 0 && (
+                    {venuesLoading && (
+                      <div className="text-sm text-muted-foreground mt-2">
+                        Chargement des lieux...
+                      </div>
+                    )}
+                    
+                    {!venuesLoading && filteredVenues.length > 0 && (
                       <div className="mt-2 border rounded-md divide-y max-h-60 overflow-y-auto">
-                        {filteredHosts.map(host => (
+                        {filteredVenues.map(venue => (
                           <label
-                            key={host.id}
+                            key={venue.id}
                             className="flex items-start p-3 hover:bg-gray-50 cursor-pointer"
                           >
                             <input
                               type="radio"
                               name="host"
-                              value={host.id}
-                              checked={formData.host === String(host.id)}
-                              onChange={() => handleSelectChange('host', String(host.id))}
+                              value={venue.id}
+                              checked={formData.host === venue.id}
+                              onChange={() => handleSelectChange('host', venue.id)}
                               className="mt-1"
                             />
                             <div className="ml-3">
-                              <div className="font-medium">{host.name}</div>
+                              <div className="font-medium">{venue.name}</div>
                               <div className="flex items-center text-sm text-muted-foreground">
                                 <MapPin className="h-3 w-3 mr-1" />
-                                <span>{host.address}, {host.city}</span>
+                                <span>{venue.address}, {venue.city}</span>
                               </div>
+                              {venue.capacity && (
+                                <div className="text-xs text-muted-foreground">
+                                  Capacité: {venue.capacity} personnes
+                                </div>
+                              )}
                             </div>
                           </label>
                         ))}
                       </div>
                     )}
                     
-                    {searchTerm && filteredHosts.length === 0 && (
+                    {!venuesLoading && searchTerm && filteredVenues.length === 0 && (
                       <div className="text-sm text-muted-foreground mt-2">
-                        Aucun hôte trouvé. Utilisez le bouton + pour en ajouter un nouveau.
+                        {canCreateVenue 
+                          ? "Aucun lieu trouvé. Utilisez le bouton + pour en ajouter un nouveau."
+                          : "Aucun lieu trouvé."
+                        }
                       </div>
                     )}
                   </div>
@@ -393,14 +471,13 @@ const AppointmentNewPage = () => {
                     </div>
                   )}
                   
-                  {formData.host && (
+                  {selectedVenue && (
                     <div className="space-y-1">
                       <p className="font-medium">Lieu</p>
                       <div className="flex items-center text-sm text-muted-foreground">
                         <MapPin className="h-4 w-4 mr-2" />
                         <span>
-                          {mockHosts.find(h => String(h.id) === formData.host)?.name},
-                          {' '}{mockHosts.find(h => String(h.id) === formData.host)?.city}
+                          {selectedVenue.name}, {selectedVenue.city}
                         </span>
                       </div>
                     </div>
