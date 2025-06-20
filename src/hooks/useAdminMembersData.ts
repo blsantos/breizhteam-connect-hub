@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/components/ui/use-toast';
@@ -19,7 +18,22 @@ export const useAdminMembersData = () => {
       // Fetch all profiles (authenticated users)
       const { data: profilesData, error: profilesError } = await supabase
         .from('profiles')
-        .select('*')
+        .select(`
+          id,
+          full_name,
+          email,
+          company,
+          phone,
+          business_area,
+          address,
+          bio,
+          website,
+          avatar_url,
+          status,
+          role,
+          created_at,
+          updated_at
+        `)
         .order('created_at', { ascending: false });
       
       if (profilesError) throw profilesError;
@@ -27,7 +41,26 @@ export const useAdminMembersData = () => {
       // Fetch all members (imported members without auth)
       const { data: membersData, error: membersError } = await supabase
         .from('members')
-        .select('*')
+        .select(`
+          id,
+          user_id,
+          full_name,
+          email,
+          company,
+          position,
+          business_area,
+          phone,
+          bio,
+          website,
+          linkedin_url,
+          twitter_url,
+          facebook_url,
+          instagram_url,
+          profile_image_url,
+          status,
+          created_at,
+          updated_at
+        `)
         .order('created_at', { ascending: false });
       
       if (membersError) throw membersError;
