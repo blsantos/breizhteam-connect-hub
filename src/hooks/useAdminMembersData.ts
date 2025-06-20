@@ -16,14 +16,42 @@ export const useAdminMembersData = () => {
     try {
       setLoading(true);
       
-      const { data, error } = await supabase
+      // Fetch all profiles (authenticated users)
+      const { data: profilesData, error: profilesError } = await supabase
         .from('profiles')
         .select('*')
         .order('created_at', { ascending: false });
       
-      if (error) throw error;
+      if (profilesError) throw profilesError;
       
-      setMembers(data || []);
+      // Fetch all members (imported members without auth)
+      const { data: membersData, error: membersError } = await supabase
+        .from('members')
+        .select('*')
+        .order('created_at', { ascending: false });
+      
+      if (membersError) throw membersError;
+      
+      // Combine both datasets
+      const allMembers = [...(profilesData || [])];
+      
+      // Add imported members that don't have corresponding profiles
+      membersData?.forEach(member => {
+        const existingProfile = profilesData?.find(
+          profile => profile.email === member.email || profile.id === member.user_id
+        );
+        
+        if (!existingProfile) {
+          allMembers.push({
+            ...member,
+            imported_only: true,
+            role: 'member'
+          });
+        }
+      });
+      
+      setMembers(allMembers);
+      console.log('Loaded members:', allMembers.length);
     } catch (error) {
       console.error('Error fetching members:', error);
       toast({
@@ -38,6 +66,18 @@ export const useAdminMembersData = () => {
 
   const updateMemberRole = async (userId: string, newRole: string) => {
     try {
+      const member = members.find(m => m.id === userId);
+      
+      if (member?.imported_only) {
+        // For imported members, we don't change role as they don't have auth accounts
+        toast({
+          variant: "destructive",
+          title: "Action non supportée",
+          description: "Impossible de modifier le rôle d'un membre importé"
+        });
+        return;
+      }
+      
       const { error } = await supabase
         .from('profiles')
         .update({ role: newRole })
@@ -50,7 +90,6 @@ export const useAdminMembersData = () => {
         description: "Le rôle de l'utilisateur a été mis à jour avec succès"
       });
       
-      // Refresh the list
       fetchMembers();
     } catch (error) {
       console.error('Error updating role:', error);
@@ -64,19 +103,29 @@ export const useAdminMembersData = () => {
 
   const updateMemberStatus = async (userId: string, newStatus: string) => {
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({ status: newStatus })
-        .eq('id', userId);
+      const member = members.find(m => m.id === userId);
       
-      if (error) throw error;
+      if (member?.imported_only) {
+        const { error } = await supabase
+          .from('members')
+          .update({ status: newStatus })
+          .eq('id', userId);
+        
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from('profiles')
+          .update({ status: newStatus })
+          .eq('id', userId);
+        
+        if (error) throw error;
+      }
       
       toast({
         title: "Statut mis à jour",
         description: "Le statut de l'utilisateur a été mis à jour avec succès"
       });
       
-      // Refresh the list
       fetchMembers();
     } catch (error) {
       console.error('Error updating status:', error);
@@ -90,21 +139,30 @@ export const useAdminMembersData = () => {
 
   const updateMember = async (id: string, memberData: any) => {
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .update(memberData)
-        .eq('id', id);
-
-      if (error) throw error;
+      const member = members.find(m => m.id === id);
+      
+      if (member?.imported_only) {
+        const { error } = await supabase
+          .from('members')
+          .update(memberData)
+          .eq('id', id);
+        
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from('profiles')
+          .update(memberData)
+          .eq('id', id);
+        
+        if (error) throw error;
+      }
       
       toast({
         title: "Membre mis à jour",
         description: "Les informations du membre ont été mises à jour avec succès"
       });
       
-      // Refresh the list
       fetchMembers();
-      
       return { success: true };
     } catch (error) {
       console.error('Error updating member:', error);
@@ -119,21 +177,30 @@ export const useAdminMembersData = () => {
 
   const deleteMember = async (id: string) => {
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .delete()
-        .eq('id', id);
-
-      if (error) throw error;
+      const member = members.find(m => m.id === id);
+      
+      if (member?.imported_only) {
+        const { error } = await supabase
+          .from('members')
+          .delete()
+          .eq('id', id);
+        
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from('profiles')
+          .delete()
+          .eq('id', id);
+        
+        if (error) throw error;
+      }
       
       toast({
         title: "Membre supprimé",
         description: "Le membre a été supprimé avec succès"
       });
       
-      // Refresh the list
       fetchMembers();
-      
       return { success: true };
     } catch (error) {
       console.error('Error deleting member:', error);
