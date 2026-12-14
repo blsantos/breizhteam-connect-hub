@@ -1,20 +1,25 @@
-
 version: '3.8'
 
 services:
-  breizhteam-web:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    restart: always
+  brasil-connect-hub:
+    build: .
+    container_name: brasil-connect-hub
+    restart: unless-stopped
     ports:
-      - "80:80"
+      - "127.0.0.1:8094:80"   # breizhconnections.team via Nginx du host
+    expose:
+      - 80
     environment:
-      - VITE_SUPABASE_URL=${SUPABASE_URL}
-      - VITE_SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - NODE_ENV=production
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.brasil-connect.rule=Host(`breizhconnections.team`) || Host(`www.breizhconnections.team`)"
+      - "traefik.http.routers.brasil-connect.entrypoints=websecure"
+      - "traefik.http.routers.brasil-connect.tls.certresolver=mytlschallenge"
+      - "traefik.http.services.brasil-connect.loadbalancer.server.port=80"
     networks:
-      - breizhteam-network
+      - traefik_proxy
 
 networks:
-  breizhteam-network:
-    driver: bridge
+  traefik_proxy:
+    external: true

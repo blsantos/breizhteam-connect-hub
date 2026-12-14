@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+.planning/
+
+# Secrets et scripts contenant un jeton Baserow (restent sur le VPS)
+.env
+.env.*
+initContent*.cjs
+fixArchitectureField.cjs
